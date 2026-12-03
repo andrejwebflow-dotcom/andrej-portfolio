@@ -1,0 +1,105 @@
+---
+import { faqs, sections } from '../../data/content';
+---
+
+<section id="faq" class="section faq" aria-labelledby="faq-title">
+  <div class="faq__intro">
+    <h2 id="faq-title" class="h2">{sections.faq.heading}</h2>
+    <p class="faq__lead">{sections.faq.intro}</p>
+  </div>
+
+  <div class="faq__list">
+    {
+      faqs.map((faq) => (
+        <details>
+          <summary>
+            <span class="faq__q">{faq.question}</span>
+            <span class="faq__icon" aria-hidden="true">
+              +
+            </span>
+          </summary>
+          <p class="faq__a">{faq.answer}</p>
+        </details>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .faq {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 32px clamp(36px, 5vw, 80px);
+  }
+
+  .faq__intro {
+    flex: 4 1 300px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .faq__lead {
+    max-width: 360px;
+    margin: 0;
+    color: var(--text-3);
+  }
+
+  .faq__list {
+    flex: 6 1 420px;
+    min-width: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  details {
+    border-bottom: 1px solid var(--line);
+  }
+
+  summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    min-height: 88px; /* 44px + padding, as in the prototype */
+    padding: 22px 0;
+    font-size: 20px;
+    font-weight: 500;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__q {
+    transition: color 0.3s ease;
+  }
+
+  summary:hover .faq__q {
+    color: var(--accent);
+  }
+
+  .faq__icon {
+    flex: none;
+    color: var(--accent);
+    font-size: 28px;
+    line-height: 1;
+    transition: transform 0.4s var(--ease-out);
+  }
+
+  details[open] .faq__icon {
+    transform: rotate(45deg);
+  }
+
+  .faq__a {
+    max-width: 600px;
+    margin: 0 0 24px;
+    color: var(--text-2);
+  }
+
+  details[open] .faq__a {
+    animation: fade 0.45s ease both;
+  }
+</style>

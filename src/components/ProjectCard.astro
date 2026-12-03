@@ -1,0 +1,159 @@
+---
+import { Image } from 'astro:assets';
+import type { Project } from '../data/content';
+import ArrowUpRight from './icons/ArrowUpRight.astro';
+
+interface Props {
+  project: Project;
+  /** Image on the right on desktop; still on top when the columns wrap. */
+  reverse?: boolean;
+}
+
+const { project, reverse = false } = Astro.props;
+const { coverImage } = project;
+
+// Image column is ~626px of the 1104px content width on desktop, full width once the columns wrap.
+const sizes = '(min-width: 1200px) 626px, (min-width: 900px) 56vw, calc(100vw - 40px)';
+---
+
+<article class:list={['proj', { 'proj--reverse': reverse }]}>
+  <div class="proj__media media">
+    <div
+      class:list={['media__inner', { 'proj__placeholder': !coverImage }]}
+      style={coverImage ? `background: ${coverImage.background}` : undefined}
+    >
+      {
+        coverImage ? (
+          <Image
+            src={coverImage.src}
+            alt={coverImage.alt}
+            widths={[480, 640, 960, 1280]}
+            sizes={sizes}
+            style={`object-position: ${coverImage.position}`}
+          />
+        ) : (
+          project.placeholder
+        )
+      }
+    </div>
+  </div>
+
+  <div class="proj__body">
+    <h3 class="proj__title">{project.title}</h3>
+    <dl class="proj__facts">
+      <dt>Brief</dt>
+      <dd>{project.brief}</dd>
+      <dt>Built</dt>
+      <dd>{project.built}</dd>
+      <dt>Stack</dt>
+      <dd class="proj__stack">{project.stack.join(', ')}</dd>
+    </dl>
+    <div class="proj__links">
+      {
+        project.links.map((link) => (
+          <a class="plink" href={link.url} target="_blank" rel="noopener">
+            <span class="ul">{link.label}</span>
+            <ArrowUpRight />
+          </a>
+        ))
+      }
+      {project.note && <span class="proj__note">{project.note}</span>}
+    </div>
+  </div>
+</article>
+
+<style>
+  .proj {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: clamp(28px, 4vw, 56px);
+  }
+
+  /* Image on the right; once the columns wrap, the image line sits on top. */
+  .proj--reverse {
+    flex-wrap: wrap-reverse;
+  }
+
+  .proj--reverse .proj__media {
+    order: 1;
+  }
+
+  .proj__media {
+    flex: 7 1 480px;
+    align-self: start;
+    min-width: 0;
+    aspect-ratio: 16 / 10;
+  }
+
+  .proj__placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: var(--text-3);
+    font-size: 14px;
+    text-align: center;
+  }
+
+  .proj__body {
+    flex: 5 1 320px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .proj__title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: clamp(30px, 2.6vw, 38px);
+    line-height: 1.1;
+  }
+
+  .proj__facts {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 14px 20px;
+    margin: 0;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-size: 15px;
+  }
+
+  .proj__facts dt {
+    color: var(--text-3);
+  }
+
+  .proj__facts dd {
+    margin: 0;
+    color: var(--text-2);
+  }
+
+  .proj__facts .proj__stack {
+    color: var(--text);
+  }
+
+  .proj__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 28px;
+    margin-top: auto;
+  }
+
+  .proj__note {
+    padding-top: 12px;
+    color: var(--text-3);
+    font-size: 15px;
+  }
+
+  .proj :global(.media__inner) {
+    transition: transform 0.9s var(--ease-out);
+  }
+
+  .proj:hover :global(.media__inner) {
+    transform: scale(1.035);
+  }
+</style>

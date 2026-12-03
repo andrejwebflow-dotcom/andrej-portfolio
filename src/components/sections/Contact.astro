@@ -1,0 +1,213 @@
+---
+import { sections } from '../../data/content';
+import { site } from '../../data/site';
+import ArrowUpRight from '../icons/ArrowUpRight.astro';
+import Download from '../icons/Download.astro';
+---
+
+<section id="contact" class="section contact" aria-labelledby="contact-title">
+  <div class="contact__head">
+    <h2 id="contact-title" class="h2 contact__title">{sections.contact.heading}</h2>
+    <a class="ul contact__email" href={`mailto:${site.email}`}>{site.email}</a>
+  </div>
+
+  <div class="contact__grid">
+    <!-- Web3Forms submission, validation and states are added in phase 5. -->
+    <form class="contact__form" novalidate>
+      <div class="contact__row">
+        <label class="field">
+          Name
+          <input class="input" type="text" name="name" autocomplete="name" />
+        </label>
+        <label class="field">
+          Email
+          <input class="input" type="email" name="email" autocomplete="email" />
+        </label>
+      </div>
+      <label class="field">
+        Message
+        <textarea class="input" name="message" rows="5"></textarea>
+      </label>
+      <button class="btn contact__submit" type="button">
+        <span class="roll"><span>Send message</span><span aria-hidden="true">Send message</span></span>
+      </button>
+    </form>
+
+    <div class="contact__links">
+      {
+        site.socialLinks.map((link) => (
+          <a class="row" href={link.url} target="_blank" rel="noopener">
+            <span class="row__label">{link.label}</span>
+            <ArrowUpRight size={18} strokeWidth={1.6} />
+          </a>
+        ))
+      }
+      {
+        site.cvFile && (
+          <a class="row" href={site.cvFile} download>
+            <span class="row__label">Download CV</span>
+            <Download />
+          </a>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact {
+    gap: clamp(40px, 4.5vw, 64px);
+    padding-block: clamp(72px, 8vw, 120px);
+  }
+
+  .contact__head {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .contact__title {
+    max-width: 900px;
+    font-size: clamp(42px, 5.6vw, 84px);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+  }
+
+  .contact__email,
+  .contact__email:hover {
+    align-self: start;
+    color: var(--accent);
+    font-family: var(--font-serif);
+    font-size: clamp(24px, 3vw, 40px);
+    overflow-wrap: anywhere;
+  }
+
+  .contact__grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: 40px clamp(36px, 5vw, 80px);
+  }
+
+  .contact__form {
+    flex: 6 1 420px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .contact__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+
+  .contact__row .field {
+    flex: 1 1 220px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: var(--text-3);
+    font-size: 14px;
+  }
+
+  .input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit; /* 14px from the label, as in the prototype */
+    transition:
+      border-color 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+
+  textarea.input {
+    resize: vertical;
+  }
+
+  /* iOS Safari zooms into inputs with text under 16px. */
+  @media (max-width: 700px) {
+    .input {
+      font-size: 16px;
+    }
+  }
+
+  .input:hover {
+    border-color: var(--line-strong);
+  }
+
+  .input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgb(245 184 65 / 0.3);
+    outline: none;
+  }
+
+  .contact__submit {
+    align-self: start;
+  }
+
+  .contact__links {
+    flex: 4 1 260px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--line);
+  }
+
+  /* Contact rows: label slides, icon shifts, bottom line fills with amber. */
+  .row {
+    box-sizing: content-box;
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 60px;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+
+  .row::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s var(--ease-out);
+  }
+
+  .row:hover::after {
+    transform: scaleX(1);
+  }
+
+  .row__label,
+  .row :global(svg) {
+    transition:
+      transform 0.4s var(--ease-out),
+      color 0.3s ease;
+  }
+
+  .row :global(svg) {
+    color: var(--text-3);
+  }
+
+  .row:hover .row__label {
+    transform: translateX(10px);
+    color: var(--accent);
+  }
+
+  .row:hover :global(svg) {
+    transform: translate(3px, -3px);
+    color: var(--accent);
+  }
+</style>

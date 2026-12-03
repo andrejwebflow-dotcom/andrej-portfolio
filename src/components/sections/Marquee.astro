@@ -1,0 +1,75 @@
+---
+import { tools } from '../../data/content';
+---
+
+<section class="marquee" aria-label="Tools I work with">
+  <div class="marquee__track">
+    {
+      [false, true].map((duplicate) => (
+        <ul class="marquee__list" role="list" aria-hidden={duplicate ? 'true' : undefined}>
+          {tools.map((tool) => (
+            <li>
+              {tool}
+              <span class="marquee__dot" aria-hidden="true" />
+            </li>
+          ))}
+        </ul>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .marquee {
+    overflow: hidden;
+    padding: clamp(28px, 3vw, 40px) 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .marquee__track {
+    display: flex;
+    width: max-content;
+    animation: marquee 40s linear infinite;
+  }
+
+  .marquee:hover .marquee__track {
+    animation-play-state: paused;
+  }
+
+  .marquee__list {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: clamp(24px, 3vw, 44px);
+    padding-right: clamp(24px, 3vw, 44px);
+    font-family: var(--font-serif);
+    font-size: clamp(30px, 3.4vw, 48px);
+    white-space: nowrap;
+  }
+
+  .marquee__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (max-width: 700px) {
+    .marquee__track {
+      animation-duration: 26s;
+    }
+  }
+</style>

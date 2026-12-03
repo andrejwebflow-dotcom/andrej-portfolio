@@ -23,7 +23,6 @@
   /* Layout */
   --max-w: 1200px;
   --gutter: clamp(20px, 4vw, 48px);
-  --nav-h: 77px; /* 44px button + 2 x 16px padding + 1px border */
   --radius: 10px;
   --radius-sm: 8px;
   --pill: 999px;

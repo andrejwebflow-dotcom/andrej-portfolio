@@ -1,0 +1,179 @@
+---
+import { hero } from '../../data/content';
+import { site } from '../../data/site';
+import SocialIcon from '../icons/SocialIcon.astro';
+---
+
+<header class="hero">
+  <div class="hero__meta">
+    <p class="hero__role">
+      {site.roleLine}<span class="hero__stack">{site.roleStack}</span>
+    </p>
+    {
+      site.availability.show && (
+        <p class="hero__status">
+          <span class="hero__dot" aria-hidden="true" />
+          {site.availability.label}
+        </p>
+      )
+    }
+  </div>
+
+  <h1 class="hero__title">{hero.headline}</h1>
+
+  <div class="cms">
+    <div class="cms__head">
+      <span>{hero.fieldLabel}</span>
+      <span class="cms__badge" data-state="published">
+        <span class="cms__badge-dot" aria-hidden="true"></span>
+        <span>{hero.statusPublished}</span>
+      </span>
+    </div>
+    <p class="cms__text">{hero.subheadline}</p>
+  </div>
+
+  <div class="hero__actions">
+    <a class="btn" href={hero.primaryCta.target}>
+      <span class="roll"><span>{hero.primaryCta.label}</span><span aria-hidden="true">{hero.primaryCta.label}</span></span>
+    </a>
+    {
+      site.cvFile && (
+        <a class="btn-ghost ghost" href={site.cvFile} download>
+          {hero.secondaryCta.label}
+        </a>
+      )
+    }
+    {
+      site.socialLinks.map((link) => (
+        <a class="ico" href={link.url} target="_blank" rel="noopener" aria-label={link.label}>
+          <SocialIcon platform={link.platform} />
+        </a>
+      ))
+    }
+  </div>
+</header>
+
+<style>
+  .hero {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(22px, 2.2vw, 30px);
+    padding: clamp(48px, 6vw, 96px) 0 clamp(72px, 8vw, 120px);
+  }
+
+  .hero__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 20px;
+  }
+
+  .hero__role {
+    margin: 0;
+    font-weight: 500;
+  }
+
+  .hero__stack {
+    margin-left: 12px;
+    color: var(--text-3);
+    font-weight: 400;
+  }
+
+  .hero__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 5px 14px 5px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--pill);
+    color: var(--text-2);
+    font-size: 14px;
+  }
+
+  .hero__dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ok);
+    animation: pulse 2.4s ease-out infinite;
+  }
+
+  .hero__title {
+    max-width: 1080px;
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: var(--fs-h1);
+    line-height: 1.04;
+    letter-spacing: -0.022em;
+  }
+
+  /* CMS field card */
+  .cms {
+    box-sizing: content-box; /* max-width is the text width, as in the prototype */
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 760px;
+    padding: 14px 20px 18px;
+    border: 1px solid rgb(245 184 65 / 0.4);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .cms__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-3);
+    font-size: 13px;
+  }
+
+  .cms__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 10px;
+    border-radius: var(--pill);
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--line);
+    color: var(--text-2);
+    transition:
+      background-color 0.4s ease,
+      color 0.4s ease;
+  }
+
+  .cms__badge[data-state='editing'] {
+    background: rgb(245 184 65 / 0.14);
+    color: var(--accent);
+  }
+
+  .cms__badge[data-state='published'] {
+    background: rgb(127 214 154 / 0.14);
+    color: var(--ok);
+  }
+
+  .cms__badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .cms__text {
+    margin: 0;
+    font-size: clamp(19px, 1.7vw, 23px);
+    line-height: 1.45;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+</style>

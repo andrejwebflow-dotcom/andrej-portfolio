@@ -1,0 +1,142 @@
+---
+import { experience, sections } from '../../data/content';
+import { site } from '../../data/site';
+
+const years = (start: number, end: number | null) => `${start} – ${end ?? 'Present'}`;
+const { education } = site;
+---
+
+<section id="experience" class="section experience" aria-labelledby="experience-title">
+  <h2 id="experience-title" class="h2">{sections.experience.heading}</h2>
+
+  <div class="timeline" data-timeline>
+    <div class="timeline__track" aria-hidden="true">
+      <div class="timeline__line" data-timeline-line></div>
+    </div>
+    <ol class="timeline__list" role="list">
+      {
+        experience.map((job) => (
+          <li class="timeline__item" data-timeline-item>
+            <span class="timeline__dot" aria-hidden="true" />
+            <span class="timeline__years">{years(job.startYear, job.endYear)}</span>
+            <div class="timeline__body">
+              <h3>{job.organization ? `${job.role}, ${job.organization}` : job.role}</h3>
+              <p>{job.description}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+
+  <p class="experience__education">
+    {education.program}, {education.institution}. {education.status}
+  </p>
+</section>
+
+<style>
+  .experience {
+    gap: 40px;
+  }
+
+  .timeline {
+    --tl: clamp(24px, 3vw, 40px);
+    position: relative;
+    padding-left: var(--tl);
+  }
+
+  .timeline__track {
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: 0;
+    width: 1px;
+    background: var(--line);
+  }
+
+  .timeline__line {
+    width: 100%;
+    height: 100%;
+    background: var(--accent);
+    transform-origin: top;
+    transform: scaleY(var(--p, 1));
+    transition: transform 0.6s var(--ease-out);
+  }
+
+  .timeline__list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .timeline__item {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 48px;
+    padding: 28px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .timeline__item:last-child {
+    border-bottom: 0;
+  }
+
+  .timeline__dot {
+    position: absolute;
+    top: 36px;
+    left: calc(-1 * var(--tl) - 4px);
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--line-strong);
+    transition:
+      background-color 0.6s ease 0.2s,
+      box-shadow 0.9s ease 0.2s,
+      transform 0.6s var(--ease-out) 0.2s;
+  }
+
+  .timeline__years {
+    flex: 0 0 190px;
+    padding-top: 3px;
+    color: var(--text-3);
+    font-size: 15px;
+    transition: color 0.5s ease;
+  }
+
+  [data-lit] .timeline__dot {
+    background: var(--accent);
+    box-shadow: 0 0 0 6px rgb(245 184 65 / 0.16);
+    transform: scale(1.15);
+  }
+
+  [data-lit] .timeline__years {
+    color: var(--accent);
+  }
+
+  .timeline__body {
+    flex: 1 1 420px;
+    min-width: 0;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 500;
+    line-height: 1.6;
+  }
+
+  .timeline__body p {
+    max-width: 640px;
+    margin: 8px 0 0;
+    color: var(--text-2);
+  }
+
+  .experience__education {
+    margin: 0;
+    color: var(--text-3);
+    font-size: 15px;
+  }
+</style>
