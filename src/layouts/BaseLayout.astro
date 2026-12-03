@@ -1,0 +1,44 @@
+---
+import { Font, fontData } from 'astro:assets';
+import '../styles/global.css';
+import SkipLink from '../components/SkipLink.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+
+// Preload only the latin file of each family (the first variant in astro.config.mjs).
+// The local provider has no subset info, so <Font preload> cannot filter by subset.
+const preloadFonts = (['--font-serif', '--font-sans'] as const)
+  .map((cssVar) => fontData[cssVar]?.[0]?.src[0]?.url)
+  .filter((url): url is string => Boolean(url));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#1A1917" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {preloadFonts.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+    <Font cssVariable="--font-serif" />
+    <Font cssVariable="--font-sans" />
+  </head>
+  <body id="top">
+    <SkipLink />
+    <Nav />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

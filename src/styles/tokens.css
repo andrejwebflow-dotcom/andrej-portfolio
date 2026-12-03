@@ -1,0 +1,34 @@
+/* Design tokens. Values come from docs/design/prototype.html. */
+:root {
+  /* Color */
+  --bg: #1a1917; /* page background (warm graphite) */
+  --surface: #23221f; /* cards, CMS field, inputs, image backgrounds */
+  --line: #34322e; /* dividers and borders */
+  --line-soft: #2a2925; /* nav and mobile menu bottom border */
+  --line-strong: #4a4741; /* button outlines */
+  --text: #edeae3;
+  --text-hover: #ffffff;
+  --text-2: #c9c5bc; /* secondary text */
+  --text-3: #a39f96; /* labels, muted text. Darkest shade allowed for readable text. */
+  --accent: #f5b841; /* amber */
+  --ok: #7fd69a; /* availability dot, "Published" badge */
+  --nav-bg: rgb(26 25 23 / 0.8);
+
+  /* Type (font families come from the Astro Fonts API: --font-serif, --font-sans) */
+  --fs-body: 17px;
+  --lh-body: 1.6;
+  --fs-h1: clamp(44px, 6vw, 88px);
+  --fs-h2: clamp(38px, 4.2vw, 60px);
+
+  /* Layout */
+  --max-w: 1200px;
+  --gutter: clamp(20px, 4vw, 48px);
+  --nav-h: 77px; /* 44px button + 2 x 16px padding + 1px border */
+  --radius: 10px;
+  --radius-sm: 8px;
+  --pill: 999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --ease-in-out: cubic-bezier(0.7, 0, 0.2, 1);
+}

@@ -1,0 +1,266 @@
+---
+import { site, navLinks, contactLink } from '../data/site';
+
+const menuLinks = [...navLinks, contactLink];
+---
+
+<nav class="nav" aria-label="Main">
+  <div class="container nav__inner">
+    <a class="nav__logo" href="#top">{site.name}</a>
+    <div class="nav__right">
+      <ul class="nav__links" role="list">
+        {
+          navLinks.map((link) => (
+            <li>
+              <a class="ul" href={link.href}>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="pill-btn ghost nav__cta" href={contactLink.href}>{contactLink.label}</a>
+      <button
+        class="pill-btn ghost nav__menu-btn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        data-menu-open-btn
+      >
+        Menu
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div id="mobile-menu" class="mmenu" role="dialog" aria-modal="true" aria-label="Menu" data-open="false">
+  <div class="container mmenu__inner">
+    <div class="mmenu__head">
+      <span class="mmenu__name">{site.name}</span>
+      <button class="pill-btn ghost" type="button" data-menu-close-btn>Close</button>
+    </div>
+    <ul class="mmenu__links" role="list">
+      {
+        menuLinks.map((link, i) => (
+          <li class="mmenu__item" style={`--d: ${150 + i * 60}ms`}>
+            <a
+              class:list={['mmenu__link', { 'mmenu__link--accent': link === contactLink }]}
+              href={link.href}
+              data-menu-link
+            >
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="mmenu__item mmenu__email" style={`--d: ${150 + menuLinks.length * 60}ms`}>
+      <a class="ul" href={`mailto:${site.email}`}>{site.email}</a>
+    </p>
+  </div>
+</div>
+
+<style>
+  /* ---------- Sticky nav ---------- */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    border-bottom: 1px solid var(--line-soft);
+    background: var(--nav-bg);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+
+  .nav__inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding-block: 16px;
+  }
+
+  .nav__logo,
+  .mmenu__name {
+    font-family: var(--font-serif);
+    font-size: 22px;
+    text-decoration: none;
+  }
+
+  .nav__right {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    font-size: 15px;
+  }
+
+  .nav__links {
+    display: flex;
+    gap: 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nav__links a,
+  .nav__links a:hover {
+    color: var(--text-3);
+  }
+
+  .nav__menu-btn {
+    display: none;
+  }
+
+  @media (max-width: 960px) {
+    .nav__links,
+    .nav__cta {
+      display: none;
+    }
+
+    .nav__menu-btn {
+      display: inline-flex;
+    }
+  }
+
+  /* ---------- Mobile menu ---------- */
+  .mmenu {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    overflow-y: auto;
+    background: var(--bg);
+    transform: translateY(-100%);
+    visibility: hidden;
+    transition:
+      transform 0.6s var(--ease-in-out),
+      visibility 0s 0.6s;
+  }
+
+  .mmenu[data-open='true'] {
+    transform: none;
+    visibility: visible;
+    transition:
+      transform 0.6s var(--ease-in-out),
+      visibility 0s;
+  }
+
+  .mmenu__inner {
+    display: flex;
+    flex-direction: column;
+    padding-block: 16px 32px;
+  }
+
+  .mmenu__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 44px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .mmenu__links {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 40px 0 32px;
+    list-style: none;
+  }
+
+  .mmenu__link {
+    font-family: var(--font-serif);
+    font-size: 44px;
+    line-height: 1.25;
+    text-decoration: none;
+  }
+
+  .mmenu__link--accent,
+  .mmenu__link--accent:hover {
+    color: var(--accent);
+  }
+
+  .mmenu__email {
+    margin: 0;
+    font-size: 15px;
+  }
+
+  .mmenu__email a,
+  .mmenu__email a:hover {
+    color: var(--text-3);
+  }
+
+  .mmenu__item {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      opacity 0.5s ease,
+      transform 0.5s var(--ease-out);
+  }
+
+  .mmenu[data-open='true'] .mmenu__item {
+    opacity: 1;
+    transform: none;
+    transition-delay: var(--d, 0ms);
+  }
+</style>
+
+<script>
+  const menu = document.getElementById('mobile-menu');
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open-btn]');
+  const closeBtn = menu?.querySelector<HTMLButtonElement>('[data-menu-close-btn]');
+
+  if (menu && openBtn && closeBtn) {
+    const isOpen = () => menu.dataset.open === 'true';
+
+    const setOpen = (open: boolean, returnFocus = true) => {
+      menu.dataset.open = String(open);
+      openBtn.setAttribute('aria-expanded', String(open));
+      document.body.toggleAttribute('data-menu-open', open);
+      if (open) {
+        closeBtn.focus();
+      } else if (returnFocus) {
+        openBtn.focus({ preventScroll: true });
+      }
+    };
+
+    openBtn.addEventListener('click', () => setOpen(true));
+    closeBtn.addEventListener('click', () => setOpen(false));
+
+    // Section links: close and let the browser jump to the anchor.
+    menu.querySelectorAll('[data-menu-link]').forEach((link) => {
+      link.addEventListener('click', () => setOpen(false, false));
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (!isOpen()) return;
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setOpen(false);
+        return;
+      }
+
+      // Keep keyboard focus inside the open menu.
+      if (event.key === 'Tab') {
+        const focusables = Array.from(menu.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'));
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (!first || !last) return;
+
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    // The menu only exists below 960px. Close it if the viewport grows past that.
+    window.matchMedia('(min-width: 961px)').addEventListener('change', (event) => {
+      if (event.matches && isOpen()) setOpen(false, false);
+    });
+  }
+</script>

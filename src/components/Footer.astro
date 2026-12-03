@@ -1,0 +1,37 @@
+---
+import { site } from '../data/site';
+
+const year = new Date().getFullYear();
+const updated = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+  new Date(site.lastUpdated),
+);
+---
+
+<footer class="footer">
+  <div class="container footer__inner">
+    <span>© {year} {site.name}</span>
+    <span>Built with Astro and Sanity. Updated {updated}.</span>
+    <a class="ul footer__top" href="#top">Back to top</a>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--line);
+  }
+
+  .footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px 32px;
+    padding-block: 28px;
+    font-size: 14px;
+    color: var(--text-3);
+  }
+
+  .footer__top,
+  .footer__top:hover {
+    color: var(--text-3);
+  }
+</style>
