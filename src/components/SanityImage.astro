@@ -1,0 +1,26 @@
+---
+import { sanityImageAttrs } from '../lib/image';
+import type { SanityImageData } from '../lib/types';
+
+interface Props {
+  image: SanityImageData;
+  widths: number[];
+  sizes: string;
+  loading?: 'lazy' | 'eager';
+}
+
+const { image, widths, sizes, loading = 'lazy' } = Astro.props;
+const { src, srcset, width, height, objectPosition } = sanityImageAttrs(image, widths);
+---
+
+<img
+  src={src}
+  srcset={srcset}
+  sizes={sizes}
+  width={width}
+  height={height}
+  alt={image.alt}
+  loading={loading}
+  decoding="async"
+  style={`object-position: ${objectPosition}`}
+/>

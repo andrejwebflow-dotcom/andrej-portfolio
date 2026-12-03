@@ -1,13 +1,20 @@
 ---
-import { experience, sections } from '../../data/content';
-import { site } from '../../data/site';
+import { getContent } from '../../lib/content';
+import type { Section } from '../../lib/types';
+
+interface Props {
+  section: Section;
+}
+
+const { section } = Astro.props;
+const { experience, settings } = await getContent();
 
 const years = (start: number, end: number | null) => `${start} – ${end ?? 'Present'}`;
-const { education } = site;
+const { education } = settings;
 ---
 
 <section id="experience" class="section experience" aria-labelledby="experience-title">
-  <h2 id="experience-title" class="h2">{sections.experience.heading}</h2>
+  <h2 id="experience-title" class="h2">{section.heading}</h2>
 
   <div class="timeline" data-timeline>
     <div class="timeline__track" aria-hidden="true">
@@ -29,9 +36,14 @@ const { education } = site;
     </ol>
   </div>
 
-  <p class="experience__education">
-    {education.program}, {education.institution}. {education.status}
-  </p>
+  {
+    education && (
+      <p class="experience__education">
+        {education.program}, {education.institution}
+        {education.year ? `, ${education.year}` : ''}. {education.status}
+      </p>
+    )
+  }
 </section>
 
 <style>

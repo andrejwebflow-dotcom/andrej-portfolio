@@ -8,29 +8,61 @@ import Experience from '../components/sections/Experience.astro';
 import About from '../components/sections/About.astro';
 import Faq from '../components/sections/Faq.astro';
 import Contact from '../components/sections/Contact.astro';
+import { getContent } from '../lib/content';
+import type { Section, SectionKey } from '../lib/types';
+
+const { settings, sections } = await getContent();
+
+// Section order is fixed by the design; the Studio only sets copy and visibility.
+const ORDER: SectionKey[] = ['work', 'expertise', 'tools', 'experience', 'about', 'faq', 'contact'];
+const components = { work: Work, expertise: Expertise, experience: Experience, about: About, faq: Faq, contact: Contact };
+
+const visible = ORDER.map((key) => sections.find((s) => s.key === key && s.visible)).filter(
+  (s): s is Section => Boolean(s),
+);
+// The full-width marquee splits the page into two containers.
+const toolsIndex = visible.findIndex((s) => s.key === 'tools');
+const tools = toolsIndex >= 0 ? visible[toolsIndex] : undefined;
+const before = toolsIndex >= 0 ? visible.slice(0, toolsIndex) : visible;
+const after = toolsIndex >= 0 ? visible.slice(toolsIndex + 1) : [];
+
+const render = (s: Section) => components[s.key as Exclude<SectionKey, 'tools'>];
 ---
 
 <BaseLayout
-  title="Andrej Jović | Frontend developer"
-  description="Frontend developer from Banja Luka building fast Webflow and Astro sites that content teams can run."
+  title={settings.seo?.metaTitle ?? settings.name}
+  description={settings.seo?.metaDescription ?? ''}
 >
   <div class="container">
     <Hero />
-    <div class="rule" aria-hidden="true"></div>
-    <Work />
-    <div class="rule" aria-hidden="true"></div>
-    <Expertise />
+    {
+      before.map((section) => {
+        const Component = render(section);
+        return (
+          <>
+            <div class="rule" aria-hidden="true" />
+            <Component section={section} />
+          </>
+        );
+      })
+    }
   </div>
 
-  <Marquee />
+  {tools && <Marquee section={tools} />}
 
-  <div class="container">
-    <Experience />
-    <div class="rule" aria-hidden="true"></div>
-    <About />
-    <div class="rule" aria-hidden="true"></div>
-    <Faq />
-    <div class="rule" aria-hidden="true"></div>
-    <Contact />
-  </div>
+  {
+    after.length > 0 && (
+      <div class="container">
+        {after.map((section, i) => {
+          const Component = render(section);
+          return (
+            <>
+              {i > 0 && <div class="rule" aria-hidden="true" />}
+              <Component section={section} />
+            </>
+          );
+        })}
+      </div>
+    )
+  }
 </BaseLayout>

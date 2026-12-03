@@ -1,11 +1,19 @@
 ---
-import { faqs, sections } from '../../data/content';
+import { getContent } from '../../lib/content';
+import type { Section } from '../../lib/types';
+
+interface Props {
+  section: Section;
+}
+
+const { section } = Astro.props;
+const { faqs } = await getContent();
 ---
 
 <section id="faq" class="section faq" aria-labelledby="faq-title">
   <div class="faq__intro">
-    <h2 id="faq-title" class="h2">{sections.faq.heading}</h2>
-    <p class="faq__lead">{sections.faq.intro}</p>
+    <h2 id="faq-title" class="h2">{section.heading}</h2>
+    {section.intro && <p class="faq__lead">{section.intro}</p>}
   </div>
 
   <div class="faq__list">

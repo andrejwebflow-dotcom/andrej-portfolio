@@ -1,13 +1,21 @@
 ---
-import { sections } from '../../data/content';
-import { site } from '../../data/site';
+import { cvDownloadUrl, getContent } from '../../lib/content';
+import { SOCIAL_LABELS } from '../../data/nav';
+import type { Section } from '../../lib/types';
+
+interface Props {
+  section: Section;
+}
+
+const { section } = Astro.props;
+const { settings: site } = await getContent();
 import ArrowUpRight from '../icons/ArrowUpRight.astro';
 import Download from '../icons/Download.astro';
 ---
 
 <section id="contact" class="section contact" aria-labelledby="contact-title">
   <div class="contact__head">
-    <h2 id="contact-title" class="h2 contact__title">{sections.contact.heading}</h2>
+    <h2 id="contact-title" class="h2 contact__title">{section.heading}</h2>
     <a class="ul contact__email" href={`mailto:${site.email}`}>{site.email}</a>
   </div>
 
@@ -37,14 +45,14 @@ import Download from '../icons/Download.astro';
       {
         site.socialLinks.map((link) => (
           <a class="row" href={link.url} target="_blank" rel="noopener">
-            <span class="row__label">{link.label}</span>
+            <span class="row__label">{SOCIAL_LABELS[link.platform]}</span>
             <ArrowUpRight size={18} strokeWidth={1.6} />
           </a>
         ))
       }
       {
-        site.cvFile && (
-          <a class="row" href={site.cvFile} download>
+        site.cvUrl && (
+          <a class="row" href={cvDownloadUrl(site.cvUrl)} download>
             <span class="row__label">Download CV</span>
             <Download />
           </a>

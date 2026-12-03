@@ -1,7 +1,12 @@
 ---
-import { site, navLinks, contactLink } from '../data/site';
+import { getContent } from '../lib/content';
+import { navLinks as allNavLinks, contactLink } from '../data/nav';
 
-const menuLinks = [...navLinks, contactLink];
+const { settings: site, sections } = await getContent();
+const isVisible = (key: string) => sections.some((s) => s.key === key && s.visible);
+const navLinks = allNavLinks.filter((link) => isVisible(link.section));
+const showContact = isVisible(contactLink.section);
+const menuLinks = showContact ? [...navLinks, contactLink] : navLinks;
 ---
 
 <nav class="nav" aria-label="Main">
@@ -19,7 +24,7 @@ const menuLinks = [...navLinks, contactLink];
           ))
         }
       </ul>
-      <a class="pill-btn ghost nav__cta" href={contactLink.href}>{contactLink.label}</a>
+      {showContact && <a class="pill-btn ghost nav__cta" href={contactLink.href}>{contactLink.label}</a>}
       <button
         class="pill-btn ghost nav__menu-btn"
         type="button"

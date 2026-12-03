@@ -1,19 +1,25 @@
 ---
-import { hero } from '../../data/content';
-import { site } from '../../data/site';
+import { getContent, resolveCtaHref } from '../../lib/content';
+import { SOCIAL_LABELS } from '../../data/nav';
+
+const { settings: site, hero } = await getContent();
+const availability = site.availability?.show === false ? null : site.availability;
+const primaryHref = resolveCtaHref(hero.primaryCta.target, site.cvUrl);
+const secondary = hero.secondaryCta;
+const secondaryHref = secondary ? resolveCtaHref(secondary.target, site.cvUrl) : null;
 import SocialIcon from '../icons/SocialIcon.astro';
 ---
 
 <header class="hero">
   <div class="hero__meta">
     <p class="hero__role">
-      {site.roleLine}<span class="hero__stack">{site.roleStack}</span>
+      {site.roleLine}{site.roleStack && <span class="hero__stack">{site.roleStack}</span>}
     </p>
     {
-      site.availability.show && (
+      availability && (
         <p class="hero__status">
           <span class="hero__dot" aria-hidden="true" />
-          {site.availability.label}
+          {availability.label}
         </p>
       )
     }
@@ -33,19 +39,26 @@ import SocialIcon from '../icons/SocialIcon.astro';
   </div>
 
   <div class="hero__actions">
-    <a class="btn" href={hero.primaryCta.target}>
-      <span class="roll"><span>{hero.primaryCta.label}</span><span aria-hidden="true">{hero.primaryCta.label}</span></span>
-    </a>
     {
-      site.cvFile && (
-        <a class="btn-ghost ghost" href={site.cvFile} download>
-          {hero.secondaryCta.label}
+      primaryHref && (
+        <a class="btn" href={primaryHref}>
+          <span class="roll">
+            <span>{hero.primaryCta.label}</span>
+            <span aria-hidden="true">{hero.primaryCta.label}</span>
+          </span>
+        </a>
+      )
+    }
+    {
+      secondary && secondaryHref && (
+        <a class="btn-ghost ghost" href={secondaryHref} download={secondary.target === 'cv' || undefined}>
+          {secondary.label}
         </a>
       )
     }
     {
       site.socialLinks.map((link) => (
-        <a class="ico" href={link.url} target="_blank" rel="noopener" aria-label={link.label}>
+        <a class="ico" href={link.url} target="_blank" rel="noopener" aria-label={SOCIAL_LABELS[link.platform]}>
           <SocialIcon platform={link.platform} />
         </a>
       ))

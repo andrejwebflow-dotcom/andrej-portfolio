@@ -29,6 +29,7 @@ const preloadFonts = (['--font-serif', '--font-sans'] as const)
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#1A1917" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://cdn.sanity.io" />
     {preloadFonts.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     <Font cssVariable="--font-serif" />
     <Font cssVariable="--font-sans" />

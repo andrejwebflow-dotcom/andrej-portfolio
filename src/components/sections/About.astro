@@ -1,18 +1,26 @@
 ---
-import { Image } from 'astro:assets';
-import { about, sections } from '../../data/content';
+import SanityImage from '../SanityImage.astro';
+import { getContent } from '../../lib/content';
+import { blockToHtml } from '../../lib/portableText';
+import type { Section } from '../../lib/types';
+
+interface Props {
+  section: Section;
+}
+
+const { section } = Astro.props;
+const { about } = await getContent();
 ---
 
 <section id="about" class="section about" aria-labelledby="about-title">
-  <h2 id="about-title" class="h2">{sections.about.heading}</h2>
+  <h2 id="about-title" class="h2">{section.heading}</h2>
 
   <div class="about__grid">
     <div class="about__photo media">
       <div class="media__inner">
-        <Image
-          src={about.photo.src}
-          alt={about.photo.alt}
-          widths={[360, 460, 720, 862]}
+        <SanityImage
+          image={about.photo}
+          widths={[360, 460, 720, 920]}
           sizes="(min-width: 760px) 460px, calc(100vw - 40px)"
         />
       </div>
@@ -20,7 +28,7 @@ import { about, sections } from '../../data/content';
 
     <div class="about__text">
       <p class="about__lead">{about.lead}</p>
-      {about.body.map((paragraph) => <p class="about__body">{paragraph}</p>)}
+      {about.body.map((block) => <p class="about__body" set:html={blockToHtml(block)} />)}
       <ul class="about__facts" role="list">
         {about.facts.map((fact) => <li>{fact}</li>)}
       </ul>
@@ -45,10 +53,6 @@ import { about, sections } from '../../data/content';
     min-width: 0;
     max-width: 460px;
     aspect-ratio: 4 / 5;
-  }
-
-  .about__photo img {
-    object-position: center 25%;
   }
 
   .about__text {

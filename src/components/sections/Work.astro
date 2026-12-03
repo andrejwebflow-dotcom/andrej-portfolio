@@ -1,12 +1,20 @@
 ---
-import { projects, sections } from '../../data/content';
+import { getContent } from '../../lib/content';
+import type { Section } from '../../lib/types';
 import ProjectCard from '../ProjectCard.astro';
+
+interface Props {
+  section: Section;
+}
+
+const { section } = Astro.props;
+const { projects } = await getContent();
 ---
 
 <section id="work" class="section work" aria-labelledby="work-title">
   <div class="section-head">
-    <h2 id="work-title" class="h2">{sections.work.heading}</h2>
-    <p class="section-intro">{sections.work.intro}</p>
+    <h2 id="work-title" class="h2">{section.heading}</h2>
+    {section.intro && <p class="section-intro">{section.intro}</p>}
   </div>
 
   {

@@ -8,7 +8,7 @@ Status of the build, decisions made along the way, and open questions. Updated a
 |---|---|---|
 | 1 | Setup | Done (approved 2026-12-03) |
 | 2 | Static sections | Done (approved 2026-12-03) |
-| 3 | Sanity | Not started |
+| 3 | Sanity | Done (approved 2026-12-03) |
 | 4 | Animations | Not started |
 | 5 | Form, SEO, analytics | Not started |
 | 6 | QA | Not started |
@@ -32,6 +32,19 @@ Status of the build, decisions made along the way, and open questions. Updated a
 - The contact form is markup only (button does nothing yet); Web3Forms comes in phase 5.
 - Measured against the prototype at 1440 and 390 px: element positions and sizes match within 1 to 2 px, except the items listed under decisions and the hero h1, which is about 15px shorter until phase 4 adds the per-word reveal masks (they add 0.1em padding per line). No horizontal overflow at 360, 390, 768, 1024, 1440, 1920.
 
+### Phase 3: Sanity
+
+- Studio in `/studio` (Sanity 6, own `package.json`), set up by hand instead of `sanity init`. Run it with `npm run dev` inside `/studio` (http://localhost:3333). Includes the Vision tool (GROQ playground).
+- Schemas follow the content model in CLAUDE.md, with a description on every field, character limits, and required alt text on every image (`studio/schemaTypes/helpers.ts`). Unused fields (project case study, experience highlights) sit in their own group or are marked "not shown yet".
+- Desk structure: Site settings, Home page and About section on top as singletons (no create, duplicate or delete), then Projects, What I do, Experience, FAQ and Tools and tech, each drag-to-reorder.
+- Seed: `npm run seed` in `/studio` imports all copy and the three images from `docs/design/assets/`. It uses the logged-in CLI user's token (no token stored), fixed document IDs, and only creates missing documents. `npm run seed -- --replace` overwrites them with the seed copy. Seeded on 2026-12-03: 32 documents, all pass `sanity documents validate`.
+- Site: one GROQ query at build time (`src/lib/content.ts`), shared by all components. The build fails with a clear message if Site settings, Home or About is missing. In `astro dev` content is refetched on every reload, so changes published in the Studio show up without a restart.
+- Images come from the Sanity CDN (`src/components/SanityImage.astro`): `srcset`, `auto=format` (AVIF/WebP), explicit width and height, `object-position` from the hotspot.
+- `home.sections[]` sets each section's heading, intro and visibility. A hidden section also drops its menu link and the rule above it. The section order stays fixed in code.
+- `src/data/content.ts`, `src/data/site.ts` and `src/assets/images/` are removed; only the menu labels stay in code (`src/data/nav.ts`).
+- Built HTML compared with phase 2: same text, links and alt texts.
+- Andrej tested editing and publishing in the Studio.
+
 ## Decisions
 
 | Date | Decision | Why |
@@ -43,7 +56,7 @@ Status of the build, decisions made along the way, and open questions. Updated a
 | 2026-12-02 | Email in the mobile menu is a `mailto` link | Same look as the prototype, but usable. |
 | 2026-12-03 | Made by Libra is not a Veza client project | Confirmed by Andrej; safe to show with its live link. |
 | 2026-12-03 | Portfolio repo goes public only before launch | After a check that it contains no secrets. |
-| 2026-12-03 | "This portfolio" card image | Claude takes a screenshot once Sanity Studio runs (phase 3). |
+| 2026-12-03 | "This portfolio" card image | Moved to phase 6 or 7 (Andrej, 2026-12-03): Claude takes the screenshot once the site looks final. |
 | 2026-12-03 | "Download CV" buttons render only when `cvFile` is set | CV not ready yet. Until then the hero shows "Get in touch" plus the LinkedIn and GitHub icons, and the contact list has two rows. |
 | 2026-12-03 | Outlined buttons, icon links and contact rows use `content-box` sizing | The prototype has no global `border-box`, so these are 2 px taller than their min-height. Matched exactly. |
 | 2026-12-03 | Form inputs: 14px text (as in the prototype), 16px below 700px | iOS Safari zooms the page when focusing an input with text under 16px. |
@@ -54,6 +67,14 @@ Status of the build, decisions made along the way, and open questions. Updated a
 | 2026-12-03 | Commits signed as "Andrej Jović" with the GitHub noreply email (repo-level git config) | Links commits to the GitHub profile without exposing the personal email in a public history. |
 | 2026-12-03 | Studio for phase 3 uses the existing project `0yegj2x0` (`sanity init --project 0yegj2x0`), not Sanity's quickstart, which creates a new project | Andrej already created the project. Schemas follow the content model in CLAUDE.md, not the quickstart's default blog schema. |
 | 2026-12-03 | Sizes use `vw` instead of the prototype's `cqi` | Allowed by CLAUDE.md; difference is under 1% (scrollbar width). |
+| 2026-12-03 | Studio written by hand, not with `sanity init` | `init` is interactive and adds a starter schema; by hand the Studio has only what CLAUDE.md lists. CORS for localhost:3333 was already set. |
+| 2026-12-03 | `@sanity/vision` and `@types/node` added to the Studio | Approved by Andrej. Vision for testing GROQ queries; Node types so the seed scripts are type-checked too. |
+| 2026-12-03 | Project image background is always `--surface` | The prototype set white behind the Ordinacija screenshot. Images use `object-fit: cover`, so it only showed while loading; not worth an extra CMS field. Approved by Andrej. |
+| 2026-12-03 | Hotspot sets `object-position` (0% when it touches the left/top edge, 50% centred, 100% right/bottom) | Andrej controls the crop of the 16:10 cards and the 4:5 / 4:3 About photo from the Studio. Seed hotspots reproduce the prototype (Ordinacija "left top", portrait "center 25%"). |
+| 2026-12-03 | About body rendered by a small built-in renderer (`src/lib/portableText.ts`) | The schema allows only paragraphs, bold, italic and links, so no Portable Text package is needed. |
+| 2026-12-03 | CV downloads use the Sanity CDN `?dl=` URL | Browsers ignore the `download` attribute on other domains; `?dl=` forces a download with the original file name. |
+| 2026-12-03 | The `about` singleton is labelled "About section" in the Studio | It holds the About section's content, not a separate page; the label and field description say where its heading and visibility live (Home page > Sections). Schema name stays `about`, as in CLAUDE.md. |
+| 2026-12-03 | Line endings normalized to LF in the working tree | Some files were checked out as CRLF; `.gitattributes` already stores LF, so no content change in git. |
 
 ## Links and accounts
 
@@ -62,10 +83,12 @@ Status of the build, decisions made along the way, and open questions. Updated a
 - GitHub: https://github.com/andrejwebflow-dotcom
 - Repo: https://github.com/andrejwebflow-dotcom/andrej-portfolio (private until launch)
 - Sanity project: "Portfolio site", project ID `0yegj2x0`, dataset `production` (https://www.sanity.io/manage/project/0yegj2x0). Sanity CLI logged in on Andrej's machine (GitHub login).
+- Veza Digital: https://www.vezadigital.com (set on the experience entry in Sanity and in the seed; used for JSON-LD `worksFor` in phase 5)
 - Ordinacija demo: https://ordinacija-rho.vercel.app (repo private, "Code available on request")
 
 ## Open questions
 
 - [ ] **CV:** buttons are hidden for now. When the PDF is ready it becomes the `cvFile` field in Sanity (phase 3) and the buttons appear.
 - [ ] **"View the repository" link** points to `github.com/andrejwebflow-dotcom/andrej-portfolio`, which 404s until the repo is public.
+- [ ] **"This portfolio" screenshot:** card shows a placeholder until a cover image is uploaded. Claude takes it in phase 6 or 7, once the site looks final (needs the Studio logged in for the Studio half).
 - [ ] **Favicon:** current one is a placeholder (amber "A"); design a real one with the OG image in phase 5.

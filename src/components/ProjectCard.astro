@@ -1,6 +1,6 @@
 ---
-import { Image } from 'astro:assets';
-import type { Project } from '../data/content';
+import SanityImage from './SanityImage.astro';
+import type { Project } from '../lib/types';
 import ArrowUpRight from './icons/ArrowUpRight.astro';
 
 interface Props {
@@ -20,19 +20,13 @@ const sizes = '(min-width: 1200px) 626px, (min-width: 900px) 56vw, calc(100vw - 
   <div class="proj__media media">
     <div
       class:list={['media__inner', { 'proj__placeholder': !coverImage }]}
-      style={coverImage ? `background: ${coverImage.background}` : undefined}
     >
       {
         coverImage ? (
-          <Image
-            src={coverImage.src}
-            alt={coverImage.alt}
-            widths={[480, 640, 960, 1280]}
-            sizes={sizes}
-            style={`object-position: ${coverImage.position}`}
-          />
+          <SanityImage image={coverImage} widths={[480, 640, 960, 1280]} sizes={sizes} />
         ) : (
-          project.placeholder
+          // Shown until a cover image is added in the Studio.
+          <span aria-hidden="true">[{project.title}: screenshot]</span>
         )
       }
     </div>

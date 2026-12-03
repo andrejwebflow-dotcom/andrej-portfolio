@@ -1,9 +1,11 @@
 ---
-import { site } from '../data/site';
+import { getContent } from '../lib/content';
+
+const { settings: site } = await getContent();
 
 const year = new Date().getFullYear();
 const updated = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
-  new Date(site.lastUpdated),
+  new Date(site.lastUpdated ?? Date.now()),
 );
 ---
 

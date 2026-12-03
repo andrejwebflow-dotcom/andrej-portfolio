@@ -1,0 +1,162 @@
+import { defineArrayMember, defineField, defineType } from 'sanity';
+import { orderRankField, orderRankOrdering } from '@sanity/orderable-document-list';
+import { imageWithAlt } from '../helpers';
+
+export const project = defineType({
+  name: 'project',
+  title: 'Project',
+  type: 'document',
+  groups: [
+    { name: 'card', title: 'Card', default: true },
+    { name: 'caseStudy', title: 'Case study (not shown yet)' },
+  ],
+  orderings: [orderRankOrdering],
+  fields: [
+    orderRankField({ type: 'project' }),
+    defineField({
+      name: 'title',
+      title: 'Title',
+      type: 'string',
+      group: 'card',
+      description: 'Project name, shown as the card heading.',
+      validation: (rule) => rule.required().max(60),
+    }),
+    defineField({
+      name: 'slug',
+      title: 'Slug',
+      type: 'slug',
+      group: 'card',
+      description: 'Web address for a future case study page (/work/<slug>). Click Generate.',
+      options: { source: 'title', maxLength: 64 },
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'featured',
+      title: 'Show on the home page',
+      type: 'boolean',
+      group: 'card',
+      description: 'Featured projects appear under Selected work, in the order of the Projects list (drag to reorder).',
+      initialValue: true,
+    }),
+    defineField({
+      name: 'brief',
+      title: 'Brief',
+      type: 'text',
+      rows: 3,
+      group: 'card',
+      description: 'What the project or client needed. One or two sentences.',
+      validation: (rule) => rule.required().max(200),
+    }),
+    defineField({
+      name: 'built',
+      title: 'Built',
+      type: 'text',
+      rows: 4,
+      group: 'card',
+      description: 'What you built and what changed. Concrete facts beat adjectives.',
+      validation: (rule) => rule.required().max(300),
+    }),
+    defineField({
+      name: 'stack',
+      title: 'Stack',
+      type: 'array',
+      group: 'card',
+      description: 'Tools used, in the order you want them listed. Add new ones under "Tools and tech".',
+      of: [defineArrayMember({ type: 'reference', to: [{ type: 'techItem' }] })],
+      validation: (rule) => rule.required().min(1).max(6).unique(),
+    }),
+    imageWithAlt({
+      name: 'coverImage',
+      title: 'Cover image',
+      group: 'card',
+      description:
+        'Screenshot shown on the card, cropped to 16:10. At least 1600 px wide. Set the hotspot on the part that must stay visible.',
+    }),
+    defineField({
+      name: 'links',
+      title: 'Links',
+      type: 'array',
+      group: 'card',
+      description: 'Live site, demo or repository. Each link opens in a new tab.',
+      of: [{ type: 'link' }],
+      validation: (rule) => rule.max(3),
+    }),
+    defineField({
+      name: 'note',
+      title: 'Note',
+      type: 'string',
+      group: 'card',
+      description: 'Small grey text next to the links, e.g. "Code available on request".',
+      validation: (rule) => rule.max(60),
+    }),
+
+    // Reserved for future /work/[slug] pages. Not shown on the card.
+    defineField({
+      name: 'year',
+      title: 'Year',
+      type: 'number',
+      group: 'caseStudy',
+      description: 'Year the project launched.',
+      validation: (rule) => rule.integer().min(2000).max(2100),
+    }),
+    defineField({
+      name: 'type',
+      title: 'Type',
+      type: 'string',
+      group: 'caseStudy',
+      description: 'e.g. "Client site", "Web app", "Personal project".',
+      validation: (rule) => rule.max(40),
+    }),
+    defineField({
+      name: 'result',
+      title: 'Result',
+      type: 'text',
+      rows: 3,
+      group: 'caseStudy',
+      description: 'The outcome in one or two sentences.',
+      validation: (rule) => rule.max(300),
+    }),
+    defineField({
+      name: 'metrics',
+      title: 'Metrics',
+      type: 'array',
+      group: 'caseStudy',
+      description: 'Numbers worth showing, e.g. value "429", label "SQL checks". Never metrics from Veza client projects.',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'metric',
+          fields: [
+            defineField({ name: 'value', title: 'Value', type: 'string', validation: (rule) => rule.required().max(16) }),
+            defineField({ name: 'label', title: 'Label', type: 'string', validation: (rule) => rule.required().max(40) }),
+          ],
+          preview: { select: { title: 'value', subtitle: 'label' } },
+        }),
+      ],
+      validation: (rule) => rule.max(4),
+    }),
+    defineField({
+      name: 'body',
+      title: 'Case study text',
+      type: 'array',
+      group: 'caseStudy',
+      description: 'Full write-up for the case study page.',
+      of: [defineArrayMember({ type: 'block' })],
+    }),
+    defineField({
+      name: 'seo',
+      title: 'SEO',
+      type: 'seo',
+      group: 'caseStudy',
+      description: 'Title and description for the case study page.',
+    }),
+  ],
+  preview: {
+    select: { title: 'title', featured: 'featured', media: 'coverImage' },
+    prepare: ({ title, featured, media }) => ({
+      title,
+      subtitle: featured === false ? 'Not on the home page' : 'On the home page',
+      media,
+    }),
+  },
+});

@@ -1,8 +1,16 @@
 ---
-import { tools } from '../../data/content';
+import { getContent } from '../../lib/content';
+import type { Section } from '../../lib/types';
+
+interface Props {
+  section: Section;
+}
+
+const { section } = Astro.props;
+const { tools } = await getContent();
 ---
 
-<section class="marquee" aria-label="Tools I work with">
+<section class="marquee" aria-label={section.heading}>
   <div class="marquee__track">
     {
       [false, true].map((duplicate) => (
