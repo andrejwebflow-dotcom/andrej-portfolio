@@ -109,6 +109,7 @@ export interface Expertise {
 export interface Experience {
   _id: string;
   organization: string | null;
+  organizationUrl: string | null;
   role: string;
   startYear: number;
   /** `null` means Present. */

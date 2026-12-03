@@ -10,7 +10,7 @@ Status of the build, decisions made along the way, and open questions. Updated a
 | 2 | Static sections | Done (approved 2026-12-03) |
 | 3 | Sanity | Done (approved 2026-12-03) |
 | 4 | Animations | Done (approved 2026-12-03) |
-| 5 | Form, SEO, analytics | Not started |
+| 5 | Form, SEO, analytics | Done (approved 2026-12-03) |
 | 6 | QA | Not started |
 | 7 | Deploy | Not started |
 
@@ -57,6 +57,18 @@ Status of the build, decisions made along the way, and open questions. Updated a
 - CLS during the hero sequence measures 0.0003: the badge gets wider (Editing > Published just now) and the caret jumps to the next line. The prototype does the same; Lighthouse rounds it to 0.
 - `.claude/launch.json` has a second config, `astro-preview` (built site on port 4330), for when another dev server already holds 4321.
 
+### Phase 5: Form, SEO, analytics
+
+- Contact form (`src/scripts/contact.ts`): posts to Web3Forms with fetch, inline errors per field (`aria-invalid`, `aria-describedby`), focus moves to the first invalid field, "Sending…" while the request runs, success or error message in a `role="status"` line. Honeypot `botcheck` checkbox. Without JS the form posts natively to Web3Forms (native validation, their thank-you page). Tested: validation, error state (no key), success state with a mocked response.
+- Config through `astro:env` (`astro.config.mjs`): `PUBLIC_WEB3FORMS_KEY`, `PUBLIC_CF_BEACON_TOKEN`, plus `SITE_URL` for `site`. All public by design; documented in `.env.example`.
+- SEO in `BaseLayout.astro`: canonical, Open Graph, Twitter card, share image (Sanity `seo.ogImage` cropped to 1200 × 630, else `public/og-image.png`), `noindex` on the 404.
+- JSON-LD (`src/lib/jsonLd.ts`): one `@graph` with `ProfilePage`, `WebSite` and `Person` (jobTitle and worksFor from the current experience entry, address Banja Luka, alumniOf, knowsAbout from the tools list, sameAs from the social links).
+- `@astrojs/sitemap` (404 excluded), `robots.txt` and `llms.txt` generated at build time; `llms.txt` is built from the Sanity content.
+- 404 page (`src/pages/404.astro`) with nav links that point back to `/#section`.
+- Cloudflare Web Analytics beacon, only in production builds and only when the token is set.
+- OG image and favicons: sources in `docs/design/brand/` (HTML with the site's fonts), rendered by `node docs/design/brand/render.mjs` with headless Edge/Chrome and sharp into `public/` (og-image.png, favicon.ico, favicon.svg, apple-touch-icon.png, icon-192/512.png, site.webmanifest).
+- `astro check` clean, build clean, no em dashes in the built HTML or llms.txt.
+
 ## Decisions
 
 | Date | Decision | Why |
@@ -92,6 +104,11 @@ Status of the build, decisions made along the way, and open questions. Updated a
 | 2026-12-03 | Fake CMS label and status badge are `aria-hidden` | Decorative; screen readers read only the headline and the subheadline. |
 | 2026-12-03 | Images really unclip: revealed state is `inset(0 round 10px)` | In the prototype `clip-path` went from `inset()` to `none`, which browsers cannot animate, so the clip snapped open. CLAUDE.md asks for a 1 s unclip. |
 | 2026-12-03 | Reveal transitions are removed once a reveal finishes (`data-rv-done`) | In the prototype the reveal transition overrode the contact email's underline hover (and added its 160 ms delay). |
+| 2026-12-03 | New token `--error` (#F08A7E) for form errors | The prototype has no error state. 7:1 contrast on `--bg`. |
+| 2026-12-03 | Form state copy written by Claude (errors, "Sending…", success, error with the email address) | The prototype has no copy for these states. Approved by Andrej with phase 5. |
+| 2026-12-03 | Favicon is a Newsreader "A" in amber on graphite | An "A" plus a caret read as "AI". |
+| 2026-12-03 | City (Banja Luka) for JSON-LD lives in `src/data/seo.ts` | No Studio field for it in the content model; changes rarely. |
+| 2026-12-03 | Web3Forms honeypot only, no captcha | Free plan: domain restriction, reCAPTCHA and Turnstile are Pro. The docs call the honeypot less effective than a captcha; revisit if spam shows up. |
 | 2026-12-03 | Marquee keeps running on hover | Andrej's call after reviewing phase 4; the prototype and CLAUDE.md paused it. CLAUDE.md updated. |
 
 ## Links and accounts
@@ -109,4 +126,7 @@ Status of the build, decisions made along the way, and open questions. Updated a
 - [ ] **CV:** buttons are hidden for now. When the PDF is ready it becomes the `cvFile` field in Sanity (phase 3) and the buttons appear.
 - [ ] **"View the repository" link** points to `github.com/andrejwebflow-dotcom/andrej-portfolio`, which 404s until the repo is public.
 - [ ] **"This portfolio" screenshot:** card shows a placeholder until a cover image is uploaded. Claude takes it in phase 6 or 7, once the site looks final (needs the Studio logged in for the Studio half).
-- [ ] **Favicon:** current one is a placeholder (amber "A"); design a real one with the OG image in phase 5.
+- [x] **Favicon:** Newsreader "A", rendered with the OG image in phase 5.
+- [ ] **Web3Forms access key:** created (form "Portfolio contact", website set to `localhost`) and in the local `.env`; a real test submission arrived on 2026-12-03 (in Gmail spam, sent with test@test.com). In phase 7: add the key to Workers Builds and change the form's website in Web3Forms to the live address. Free monthly limit not verified (the pricing page blocks automated reads); Andrej checks it when signing up.
+- [ ] **Cloudflare Web Analytics token:** in phase 7, when the Cloudflare account and site exist.
+- [ ] **SITE_URL:** falls back to `https://andrej-portfolio.workers.dev`. The real workers.dev address includes the account subdomain (`andrej-portfolio.<subdomain>.workers.dev`); set it in phase 7.

@@ -38,7 +38,7 @@ const HOME_QUERY = /* groq */ `{
   },
   "expertise": *[_type == "expertise"] | order(orderRank) { _id, title, description, "subskills": coalesce(subskills, []) },
   "tools": *[_type == "techItem" && showInStack != false] | order(orderRank).name,
-  "experience": *[_type == "experience"] | order(orderRank) { _id, organization, role, startYear, endYear, description },
+  "experience": *[_type == "experience"] | order(orderRank) { _id, organization, organizationUrl, role, startYear, endYear, description },
   "faqs": *[_type == "faq"] | order(orderRank) { _id, question, answer }
 }`;
 

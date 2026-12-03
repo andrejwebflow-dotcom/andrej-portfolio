@@ -56,3 +56,8 @@ export function sanityImageAttrs(image: SanityImageData, widths: number[]) {
     objectPosition: objectPosition(image),
   };
 }
+
+/** Share image: cropped to 1200 × 630 around the hotspot, as JPEG (what every social network reads). */
+export function ogImageUrl(image: SanityImageData) {
+  return builder.image(image).width(1200).height(630).fit('crop').format('jpg').quality(85).url();
+}

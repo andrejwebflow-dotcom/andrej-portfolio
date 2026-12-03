@@ -1,5 +1,12 @@
 // @ts-check
-import { defineConfig, fontProviders } from 'astro/config';
+import { defineConfig, envField, fontProviders } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
+import { loadEnv } from 'vite';
+
+// SITE_URL: the public address (canonical URLs, sitemap, Open Graph). Set it in .env locally
+// and in the Workers Builds settings. Falls back to the workers.dev address.
+const { SITE_URL } = loadEnv(process.env.NODE_ENV ?? 'production', process.cwd(), '');
+const site = SITE_URL || 'https://andrej-portfolio.workers.dev';
 
 // Unicode ranges copied from Fontsource so the browser only downloads the
 // latin-ext file when a character like "ć" in "Jović" needs it.
@@ -12,8 +19,17 @@ const NEWSREADER = '@fontsource-variable/newsreader/files/newsreader';
 const HANKEN = '@fontsource-variable/hanken-grotesk/files/hanken-grotesk';
 
 export default defineConfig({
-  // Static output only. `site` is set in phase 5 (canonical URLs, sitemap).
+  // Static output only.
   output: 'static',
+  site,
+  integrations: [sitemap({ filter: (page) => !page.includes('/404') })],
+  env: {
+    schema: {
+      // Both values end up in the page HTML and are public by design.
+      PUBLIC_WEB3FORMS_KEY: envField.string({ context: 'client', access: 'public', optional: true }),
+      PUBLIC_CF_BEACON_TOKEN: envField.string({ context: 'client', access: 'public', optional: true }),
+    },
+  },
   fonts: [
     {
       provider: fontProviders.local(),

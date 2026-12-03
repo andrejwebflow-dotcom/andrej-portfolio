@@ -1,6 +1,7 @@
 ---
 import { cvDownloadUrl, getContent } from '../../lib/content';
 import { SOCIAL_LABELS } from '../../data/nav';
+import { PUBLIC_WEB3FORMS_KEY } from 'astro:env/client';
 import type { Section } from '../../lib/types';
 
 interface Props {
@@ -9,6 +10,8 @@ interface Props {
 
 const { section } = Astro.props;
 const { settings: site } = await getContent();
+// Web3Forms access key. Public by design (it can only send mail to Andrej), set per environment.
+const formKey = PUBLIC_WEB3FORMS_KEY ?? '';
 import ArrowUpRight from '../icons/ArrowUpRight.astro';
 import Download from '../icons/Download.astro';
 ---
@@ -20,25 +23,75 @@ import Download from '../icons/Download.astro';
   </div>
 
   <div class="contact__grid">
-    <!-- Web3Forms submission, validation and states are added in phase 5. -->
-    <form class="contact__form" data-rv style="--d: 100ms" novalidate>
+    <!--
+      Without JS the form posts straight to Web3Forms (native validation, their thank-you page).
+      With JS it is sent with fetch and shows inline errors and a success or error message.
+    -->
+    <form
+      class="contact__form"
+      data-rv
+      style="--d: 100ms"
+      action="https://api.web3forms.com/submit"
+      method="POST"
+      data-contact-form
+      data-email={site.email}
+    >
+      <input type="hidden" name="access_key" value={formKey} />
+      <input type="hidden" name="subject" value="New message from the portfolio" />
+      <input type="hidden" name="from_name" value="Portfolio contact form" />
+      <!-- Honeypot: out of sight for people; bots tick it and Web3Forms drops the submission. -->
+      <input class="contact__trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
       <div class="contact__row">
-        <label class="field">
-          Name
-          <input class="input" type="text" name="name" autocomplete="name" />
-        </label>
-        <label class="field">
-          Email
-          <input class="input" type="email" name="email" autocomplete="email" />
-        </label>
+        <div class="field">
+          <label for="cf-name">Name</label>
+          <input
+            class="input"
+            id="cf-name"
+            type="text"
+            name="name"
+            autocomplete="name"
+            required
+            maxlength="100"
+            aria-describedby="cf-name-error"
+          />
+          <p class="field__error" id="cf-name-error" data-error-for="name"></p>
+        </div>
+        <div class="field">
+          <label for="cf-email">Email</label>
+          <input
+            class="input"
+            id="cf-email"
+            type="email"
+            name="email"
+            autocomplete="email"
+            required
+            maxlength="200"
+            aria-describedby="cf-email-error"
+          />
+          <p class="field__error" id="cf-email-error" data-error-for="email"></p>
+        </div>
       </div>
-      <label class="field">
-        Message
-        <textarea class="input" name="message" rows="5"></textarea>
-      </label>
-      <button class="btn contact__submit" type="button">
-        <span class="roll"><span>Send message</span><span aria-hidden="true">Send message</span></span>
-      </button>
+      <div class="field">
+        <label for="cf-message">Message</label>
+        <textarea
+          class="input"
+          id="cf-message"
+          name="message"
+          rows="5"
+          required
+          maxlength="5000"
+          aria-describedby="cf-message-error"></textarea>
+        <p class="field__error" id="cf-message-error" data-error-for="message"></p>
+      </div>
+      <div class="contact__actions">
+        <button class="btn contact__submit" type="submit">
+          <span class="roll"
+            ><span data-label>Send message</span><span aria-hidden="true" data-label>Send message</span></span
+          >
+        </button>
+        <p class="contact__status" role="status" data-status></p>
+      </div>
     </form>
 
     <div class="contact__links" data-rv style="--d: 200ms">
@@ -61,6 +114,10 @@ import Download from '../icons/Download.astro';
     </div>
   </div>
 </section>
+
+<script>
+  import '../../scripts/contact';
+</script>
 
 <style>
   .contact {
@@ -123,6 +180,26 @@ import Download from '../icons/Download.astro';
     font-size: 14px;
   }
 
+  .field__error {
+    margin: 0;
+    color: var(--error);
+    font-size: 14px;
+  }
+
+  .field__error:empty {
+    display: none;
+  }
+
+  .input[aria-invalid='true'] {
+    border-color: var(--error);
+  }
+
+  /* Honeypot, kept off screen and out of the tab order. */
+  .contact__trap {
+    position: absolute;
+    left: -9999px;
+  }
+
   .input {
     width: 100%;
     padding: 14px 16px;
@@ -157,8 +234,33 @@ import Download from '../icons/Download.astro';
     outline: none;
   }
 
-  .contact__submit {
-    align-self: start;
+  .contact__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 24px;
+  }
+
+  .contact__submit:disabled {
+    cursor: progress;
+  }
+
+  .contact__status {
+    flex: 1 1 260px;
+    margin: 0;
+    font-size: 15px;
+  }
+
+  .contact__status:empty {
+    display: none;
+  }
+
+  .contact__status[data-state='ok'] {
+    color: var(--ok);
+  }
+
+  .contact__status[data-state='error'] {
+    color: var(--error);
   }
 
   .contact__links {

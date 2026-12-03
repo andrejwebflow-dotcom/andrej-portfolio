@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- Source of the favicons. The page is a square at the size passed in ?s=, e.g. favicon.html?s=180 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts.css">
+<style>
+  html, body { background: transparent; }
+  body { overflow: hidden; }
+  .icon { --s: 512px; width: var(--s); height: var(--s); border-radius: 22%; background: #1A1917; display: grid; place-items: center; position: relative; }
+  .icon.full { border-radius: 0; }
+  .a { font-family: 'Newsreader', serif; font-weight: 500; font-size: calc(var(--s) * 0.78); line-height: 1; color: #F5B841; transform: translateY(4%); font-variation-settings: 'opsz' 72; }
+</style>
+</head>
+<body>
+  <div class="icon"><span class="a">A</span></div>
+  <script>
+    const p = new URLSearchParams(location.search);
+    const icon = document.querySelector('.icon');
+    icon.style.setProperty('--s', (p.get('s') || 512) + 'px');
+    if (p.has('full')) icon.classList.add('full');
+  </script>
+</body>
+</html>

@@ -12,6 +12,7 @@
   --text-3: #a39f96; /* labels, muted text. Darkest shade allowed for readable text. */
   --accent: #f5b841; /* amber */
   --ok: #7fd69a; /* availability dot, "Published" badge */
+  --error: #f08a7e; /* form errors (not in the prototype; 7:1 on --bg) */
   --nav-bg: rgb(26 25 23 / 0.8);
 
   /* Type (font families come from the Astro Fonts API: --font-serif, --font-sans) */

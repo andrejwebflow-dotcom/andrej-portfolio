@@ -31,3 +31,11 @@ export function blockToHtml(block: PortableTextBlock): string {
     })
     .join('');
 }
+
+/** Body as plain text, one paragraph per block (for llms.txt). */
+export function plainText(blocks: PortableTextBlock[]): string {
+  return blocks
+    .filter((block) => block._type === 'block')
+    .map((block) => block.children.map((child) => child.text).join(''))
+    .join('\n\n');
+}

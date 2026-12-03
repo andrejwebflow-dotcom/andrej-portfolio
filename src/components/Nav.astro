@@ -3,6 +3,9 @@ import { getContent } from '../lib/content';
 import { navLinks as allNavLinks, contactLink } from '../data/nav';
 
 const { settings: site, sections } = await getContent();
+// On other pages (404) the section links point back to the home page.
+const home = Astro.url.pathname === '/' || Astro.url.pathname === '/index.html';
+const to = (hash: string) => (home ? hash : `/${hash}`);
 const isVisible = (key: string) => sections.some((s) => s.key === key && s.visible);
 const navLinks = allNavLinks.filter((link) => isVisible(link.section));
 const showContact = isVisible(contactLink.section);
@@ -11,20 +14,20 @@ const menuLinks = showContact ? [...navLinks, contactLink] : navLinks;
 
 <nav class="nav" aria-label="Main">
   <div class="container nav__inner">
-    <a class="nav__logo" href="#top">{site.name}</a>
+    <a class="nav__logo" href={home ? '#top' : '/'}>{site.name}</a>
     <div class="nav__right">
       <ul class="nav__links" role="list">
         {
           navLinks.map((link) => (
             <li>
-              <a class="ul" href={link.href}>
+              <a class="ul" href={to(link.href)}>
                 {link.label}
               </a>
             </li>
           ))
         }
       </ul>
-      {showContact && <a class="pill-btn ghost nav__cta" href={contactLink.href}>{contactLink.label}</a>}
+      {showContact && <a class="pill-btn ghost nav__cta" href={to(contactLink.href)}>{contactLink.label}</a>}
       <button
         class="pill-btn ghost nav__menu-btn"
         type="button"
@@ -50,7 +53,7 @@ const menuLinks = showContact ? [...navLinks, contactLink] : navLinks;
           <li class="mmenu__item" style={`--d: ${150 + i * 60}ms`}>
             <a
               class:list={['mmenu__link', { 'mmenu__link--accent': link === contactLink }]}
-              href={link.href}
+              href={to(link.href)}
               data-menu-link
             >
               {link.label}
