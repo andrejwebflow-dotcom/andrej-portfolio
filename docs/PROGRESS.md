@@ -50,6 +50,8 @@ Status of the build, decisions made along the way, and open questions. Updated a
 | 2026-12-03 | Experience roles are `<h3>` instead of `<p>` | Same look, better heading outline for SEO and screen readers. |
 | 2026-12-03 | Button label roll uses a second `aria-hidden` span instead of `::after` | Chrome reads generated content into the accessible name ("Get in touchGet in touch"). |
 | 2026-12-03 | All external project links open in a new tab | The prototype only did this for Ordinacija; made it consistent. |
+| 2026-12-03 | GitHub repo created as private: https://github.com/andrejwebflow-dotcom/andrej-portfolio | Goes public before launch, after a secrets check. |
+| 2026-12-03 | Commits signed as "Andrej Jović" with the GitHub noreply email (repo-level git config) | Links commits to the GitHub profile without exposing the personal email in a public history. |
 | 2026-12-03 | Sizes use `vw` instead of the prototype's `cqi` | Allowed by CLAUDE.md; difference is under 1% (scrollbar width). |
 
 ## Links and accounts
@@ -57,11 +59,11 @@ Status of the build, decisions made along the way, and open questions. Updated a
 - Made by Libra: https://madebylibra.com
 - LinkedIn: https://www.linkedin.com/in/andrej-jovic/
 - GitHub: https://github.com/andrejwebflow-dotcom
+- Repo: https://github.com/andrejwebflow-dotcom/andrej-portfolio (private until launch)
 - Ordinacija demo: https://ordinacija-rho.vercel.app (repo private, "Code available on request")
 
 ## Open questions
 
 - [ ] **CV:** buttons are hidden for now. When the PDF is ready it becomes the `cvFile` field in Sanity (phase 3) and the buttons appear.
-- [ ] **GitHub repo** `andrej-portfolio`: Andrej creates it and reports back; then push.
 - [ ] **"View the repository" link** points to `github.com/andrejwebflow-dotcom/andrej-portfolio`, which 404s until the repo is public.
 - [ ] **Favicon:** current one is a placeholder (amber "A"); design a real one with the OG image in phase 5.
