@@ -52,6 +52,7 @@ Status of the build, decisions made along the way, and open questions. Updated a
 | 2026-12-03 | All external project links open in a new tab | The prototype only did this for Ordinacija; made it consistent. |
 | 2026-12-03 | GitHub repo created as private: https://github.com/andrejwebflow-dotcom/andrej-portfolio | Goes public before launch, after a secrets check. |
 | 2026-12-03 | Commits signed as "Andrej Jović" with the GitHub noreply email (repo-level git config) | Links commits to the GitHub profile without exposing the personal email in a public history. |
+| 2026-12-03 | Studio for phase 3 uses the existing project `0yegj2x0` (`sanity init --project 0yegj2x0`), not Sanity's quickstart, which creates a new project | Andrej already created the project. Schemas follow the content model in CLAUDE.md, not the quickstart's default blog schema. |
 | 2026-12-03 | Sizes use `vw` instead of the prototype's `cqi` | Allowed by CLAUDE.md; difference is under 1% (scrollbar width). |
 
 ## Links and accounts
@@ -60,6 +61,7 @@ Status of the build, decisions made along the way, and open questions. Updated a
 - LinkedIn: https://www.linkedin.com/in/andrej-jovic/
 - GitHub: https://github.com/andrejwebflow-dotcom
 - Repo: https://github.com/andrejwebflow-dotcom/andrej-portfolio (private until launch)
+- Sanity project: "Portfolio site", project ID `0yegj2x0`, dataset `production` (https://www.sanity.io/manage/project/0yegj2x0). Sanity CLI logged in on Andrej's machine (GitHub login).
 - Ordinacija demo: https://ordinacija-rho.vercel.app (repo private, "Code available on request")
 
 ## Open questions
