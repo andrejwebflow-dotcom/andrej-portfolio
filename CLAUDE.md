@@ -30,7 +30,7 @@ Do not redesign. If something in the prototype looks wrong or cannot be built we
 | Content updates | Sanity webhook on publish triggers a rebuild and deploy. Prefer a Workers Builds deploy hook; if not available, a GitHub Actions workflow on `repository_dispatch` that builds and runs `wrangler deploy`. |
 | Contact form | Web3Forms (static-friendly, free). Honeypot field against spam. Inline success and error states. Verify current free limits during setup. |
 | Analytics | Cloudflare Web Analytics (free, cookieless, no cookie banner needed). |
-| Fonts | Self-hosted with Fontsource: Newsreader (400, 500, optical size) and Hanken Grotesk (400, 500, 600). `font-display: swap`, preload the two most used files. |
+| Fonts | Self-hosted with Fontsource: Newsreader (400, 500, optical size) and Hanken Grotesk (400, 500, 600). `font-display: swap`, preload the two most used files. Subset from the Fontsource files with `npm run fonts` (`subset-font`) into `src/assets/fonts/`. |
 | Animations | Small vanilla module (IntersectionObserver + CSS transitions), ported from the prototype. No GSAP, no Lenis. |
 
 Repository layout:

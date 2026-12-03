@@ -51,7 +51,10 @@ import SocialIcon from '../icons/SocialIcon.astro';
         data-published={hero.statusPublished}
       >
         <span class="cms__badge-dot"></span>
-        <span data-badge-label>{hero.statusPublished}</span>
+        {/* The hidden copies (CSS) reserve the longest label's width, so the badge never resizes. */}
+        <span class="cms__badge-label" data-editing={hero.statusEditing} data-published={hero.statusPublished}>
+          <span data-badge-label>{hero.statusPublished}</span>
+        </span>
       </span>
     </div>
     <p class="cms__text" data-typing>{hero.subheadline}</p>
@@ -188,6 +191,27 @@ import SocialIcon from '../icons/SocialIcon.astro';
   .cms__badge[data-state='published'] {
     background: rgb(127 214 154 / 0.14);
     color: var(--ok);
+  }
+
+  /* All labels share one grid cell: the visible one plus invisible copies of the longer ones. */
+  .cms__badge-label {
+    display: inline-grid;
+  }
+
+  .cms__badge-label > span,
+  .cms__badge-label::before,
+  .cms__badge-label::after {
+    grid-area: 1 / 1;
+  }
+
+  .cms__badge-label::before {
+    content: attr(data-published);
+    visibility: hidden;
+  }
+
+  .cms__badge-label::after {
+    content: attr(data-editing);
+    visibility: hidden;
   }
 
   .cms__badge-dot {

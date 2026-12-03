@@ -22,8 +22,9 @@ function initReveals(): void {
   if (elements.length === 0) return;
 
   const reveal = (el: HTMLElement) => {
+    // --d is always set inline, so reading it from the style attribute avoids a forced style recalc.
+    const delay = parseFloat(el.style.getPropertyValue('--d')) || 0;
     el.setAttribute('data-in', '');
-    const delay = parseFloat(getComputedStyle(el).getPropertyValue('--d')) || 0;
     window.setTimeout(() => el.setAttribute('data-rv-done', ''), delay + REVEAL_DONE_MS);
   };
 
@@ -80,8 +81,12 @@ function initHero(): void {
     const start = performance.now();
     const step = (now: number) => {
       const count = Math.min(sentence.length, Math.floor((now - start) / MS_PER_CHAR) + 1);
+      // Taken out and put back around each step: a caret that moves counts as a layout shift (CLS),
+      // a newly inserted one does not.
+      caret.remove();
       typed.data = sentence.slice(0, count);
       rest.textContent = sentence.slice(count);
+      text.insertBefore(caret, rest);
       if (count < sentence.length) requestAnimationFrame(step);
       else setBadge('published');
     };
@@ -130,7 +135,8 @@ function initTimeline(): void {
 
   window.addEventListener('scroll', schedule, { passive: true });
   window.addEventListener('resize', schedule);
-  update();
+  // First update in the next frame, not during module evaluation (that would force a layout).
+  schedule();
 }
 
 if (root.hasAttribute('data-anim')) {

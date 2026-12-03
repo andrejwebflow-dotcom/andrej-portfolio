@@ -11,7 +11,7 @@ Status of the build, decisions made along the way, and open questions. Updated a
 | 3 | Sanity | Done (approved 2026-12-03) |
 | 4 | Animations | Done (approved 2026-12-03) |
 | 5 | Form, SEO, analytics | Done (approved 2026-12-03) |
-| 6 | QA | Not started |
+| 6 | QA | Done (approved 2026-12-03) |
 | 7 | Deploy | Not started |
 
 ### Phase 1: Setup
@@ -69,6 +69,40 @@ Status of the build, decisions made along the way, and open questions. Updated a
 - OG image and favicons: sources in `docs/design/brand/` (HTML with the site's fonts), rendered by `node docs/design/brand/render.mjs` with headless Edge/Chrome and sharp into `public/` (og-image.png, favicon.ico, favicon.svg, apple-touch-icon.png, icon-192/512.png, site.webmanifest).
 - `astro check` clean, build clean, no em dashes in the built HTML or llms.txt.
 
+### Phase 6: QA
+
+Tested against the production build (`astro preview`). Lighthouse 13.7 and axe-core 4.14 ran from a scratch folder with headless Chrome, not as project dependencies.
+
+- **Lighthouse, mobile:** 96 to 99 performance (median 98, varies with blocking time on this machine), 100 accessibility, best practices and SEO. FCP 0.9 s, LCP 2.0 s, CLS 0, 177 KB total. Before the font change: 96, LCP 2.7 s. **Desktop:** 100 / 100 / 100 / 100, LCP 0.2 s, CLS 0. **404:** 100 / 100 / 100, SEO 63 because it is `noindex` on purpose.
+- **LCP 2.0 s instead of the 1.5 s target:** the LCP element is the hero subheadline, which is typed in by JS, so it only counts once typing starts. With the hero animation turned off the same page measures LCP 0.9 s and 100. Also tried: card without the fade, typing from 0 ms, inline CSS, no project images: none moved lab LCP below 2.0 s while the text is typed. Andrej kept the typing effect (see decisions).
+- **Fonts:** subset from the Fontsource files by `npm run fonts` (`scripts/subset-fonts.mjs`, ranges and weights in `scripts/font-subsets.mjs`) into `src/assets/fonts/`, 274 KB to 113 KB. Latin file plus a tiny file with Ćć Čč Đđ Šš Žž per family; the opsz axis is kept, the weight axis is limited to the weights in use. Pixel check against the originals: identical at the axis ends (400, Hanken 600); in-between weights (Newsreader 450 to 500, Hanken 500) differ below one pixel (text widths within 0.04%), not visible. A glyph-only subset with untouched axes is pixel-identical but 172 KB and LCP 2.3 s.
+- **motion.ts:** reveal delays are read from the inline `--d` instead of `getComputedStyle` (it forced a style recalc per element), and the timeline's first update runs in the next frame instead of during module evaluation. Rechecked: 47 of 47 reveals finish, timeline grows and shrinks.
+- **CLS 0:** three fixes. The status badge reserves the width of its longest label (hidden copies in the same grid cell, so it follows the Studio texts). The typing caret is re-inserted on each step, because a moving element counts as a shift. Newsreader has a hand-tuned fallback (`global.css`, size-adjust 105.5%): with the generated one the hero h1 had one line less on 410 to 428px screens and the page jumped when the font arrived. On a very late font one run of five still measured 0.0004 (h1 text reflowing by a few pixels). Devices without Times New Roman (Android) fall back to Georgia or the system serif while loading.
+- **Fonts and "Jović":** checked with Chrome's platform-font report: all 12 characters render in Newsreader, none in a fallback.
+- **axe (WCAG 2.2 AA + best practices):** 0 violations on home and 404, at 390 and 1440, with and without reduced motion. The only "needs review" items are links with the gradient underline, where axe cannot read the background; checked by script instead: lowest text contrast on the page is 6.03:1 (`--text-3` on `--surface`).
+- **Keyboard:** tab order follows the page, every stop has a visible focus ring, nothing gets hidden under the sticky nav, the honeypot is not focusable, the skip link goes to the main content. Mobile menu: focus moves to Close, Tab stays inside, Escape closes and returns focus to Menu, choosing a link closes the menu and the next Tab continues inside that section.
+- **Anchors:** every section lands 5 px below the nav (`scroll-margin-top`).
+- **Responsive:** no horizontal overflow at 360, 375, 390, 414, 600, 700, 768, 820, 959, 960, 1024, 1280, 1440, 1680 and 1920, on home and 404.
+- **Console:** no errors or warnings, no failed requests, on home and 404 at 390 and 1440 after scrolling the whole page.
+- **Browsers:** Chrome checked by script. Firefox is not installed and Safari does not run on Windows; the CSS uses nothing with weak support (`backdrop-filter` has the `-webkit-` prefix, the FAQ hides the Safari details marker). Andrej checks Safari on his iPhone and Firefox if he has it.
+- `astro check`: 0 errors, 0 warnings, 0 hints.
+
+## Font coverage (what is safe to type in the Studio)
+
+Both families (Newsreader and Hanken Grotesk) contain:
+
+- English letters, digits and all keyboard symbols (U+0020 to U+007E).
+- Our letters: č ć š ž đ Č Ć Š Ž Đ.
+- Western European letters and symbols (U+00A0 to U+00FF): é è ü ö ä ñ ç ß å ø and similar, © ® ° ± × ÷ « » § · ¼ ½ ¾, non-breaking space. Also Œ œ.
+- Typography: ‘ ’ ‚ “ ” „ (quotes and apostrophes), – (en dash), — (in the font, but not used in site copy), … • ‹ ›, € ™, − (minus).
+
+**Not in the fonts:** arrows (↗ ← → ↑ ↓; the original font files have none), emoji, Cyrillic, Greek, and letters of other languages (for example ł, ő, ř). They still show, but in a system font. The arrows on the site are icons, not text, so they are not affected. To add characters: edit `scripts/font-subsets.mjs`, run `npm run fonts`.
+
+## Notes for phase 7
+
+- Screenshot for the "This portfolio" card: after deploy. Claude says when, Andrej logs into the Studio in the Browser pane.
+- Safari (iPhone) and Firefox are still untested.
+
 ## Decisions
 
 | Date | Decision | Why |
@@ -110,6 +144,8 @@ Status of the build, decisions made along the way, and open questions. Updated a
 | 2026-12-03 | City (Banja Luka) for JSON-LD lives in `src/data/seo.ts` | No Studio field for it in the content model; changes rarely. |
 | 2026-12-03 | Web3Forms honeypot only, no captcha | Free plan: domain restriction, reCAPTCHA and Turnstile are Pro. The docs call the honeypot less effective than a captcha; revisit if spam shows up. |
 | 2026-12-03 | Marquee keeps running on hover | Andrej's call after reviewing phase 4; the prototype and CLAUDE.md paused it. CLAUDE.md updated. |
+| 2026-12-03 | Fonts subset with `subset-font` (devDependency), output committed in `src/assets/fonts/` | Approved by Andrej in phase 6. Mobile Lighthouse 96 to 99, LCP 2.7 to 2.0 s. Characters outside the subset fall back to the metric-matched system font; add them in `scripts/font-subsets.mjs` and run `npm run fonts`. |
+| 2026-12-03 | Hero subheadline keeps the typing effect; lab LCP 2.0 s accepted instead of the 1.5 s target | Andrej's call in phase 6. Showing the sentence at once would give LCP 0.9 s but change the approved hero. Real devices should see LCP around 1 s. |
 
 ## Links and accounts
 

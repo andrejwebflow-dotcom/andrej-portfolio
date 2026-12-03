@@ -2,21 +2,22 @@
 import { defineConfig, envField, fontProviders } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { loadEnv } from 'vite';
+import { HANKEN_WEIGHT, LATIN, LATIN_EXT, NEWSREADER_WEIGHT } from './scripts/font-subsets.mjs';
 
 // SITE_URL: the public address (canonical URLs, sitemap, Open Graph). Set it in .env locally
 // and in the Workers Builds settings. Falls back to the workers.dev address.
 const { SITE_URL } = loadEnv(process.env.NODE_ENV ?? 'production', process.cwd(), '');
 const site = SITE_URL || 'https://andrej-portfolio.workers.dev';
 
-// Unicode ranges copied from Fontsource so the browser only downloads the
-// latin-ext file when a character like "ć" in "Jović" needs it.
-const LATIN =
-  'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
-const LATIN_EXT =
-  'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF';
-
-const NEWSREADER = '@fontsource-variable/newsreader/files/newsreader';
-const HANKEN = '@fontsource-variable/hanken-grotesk/files/hanken-grotesk';
+// Fonts: subsets of the Fontsource files, built by `npm run fonts` (scripts/subset-fonts.mjs) into
+// src/assets/fonts/. Each family has a latin file and a small file with Ćć Čč Đđ Šš Žž, which the
+// browser downloads only when the page uses one of them ("Jović"). Ranges and weights come from
+// scripts/font-subsets.mjs, so they always match what the files contain.
+const FONTS = './src/assets/fonts';
+const latin = LATIN.join(',');
+const latinExt = LATIN_EXT.join(',');
+const newsreaderWeight = `${NEWSREADER_WEIGHT.min} ${NEWSREADER_WEIGHT.max}`;
+const hankenWeight = `${HANKEN_WEIGHT.min} ${HANKEN_WEIGHT.max}`;
 
 export default defineConfig({
   // Static output only.
@@ -35,12 +36,14 @@ export default defineConfig({
       provider: fontProviders.local(),
       name: 'Newsreader',
       cssVariable: '--font-serif',
-      fallbacks: ['Georgia', 'serif'],
-      // Self-hosted Fontsource file with the optical size (opsz) axis.
+      // Hand-tuned fallback (src/styles/global.css) instead of the generated one, see there.
+      optimizedFallbacks: false,
+      fallbacks: ['Newsreader Fallback', 'Georgia', 'serif'],
+      // Variable font with the optical size (opsz) axis.
       options: {
         variants: [
-          { src: [`${NEWSREADER}-latin-opsz-normal.woff2`], weight: '200 800', style: 'normal', unicodeRange: [LATIN] },
-          { src: [`${NEWSREADER}-latin-ext-opsz-normal.woff2`], weight: '200 800', style: 'normal', unicodeRange: [LATIN_EXT] },
+          { src: [`${FONTS}/newsreader-latin.woff2`], weight: newsreaderWeight, style: 'normal', unicodeRange: [latin] },
+          { src: [`${FONTS}/newsreader-latin-ext.woff2`], weight: newsreaderWeight, style: 'normal', unicodeRange: [latinExt] },
         ],
       },
     },
@@ -51,8 +54,8 @@ export default defineConfig({
       fallbacks: ['Arial', 'sans-serif'],
       options: {
         variants: [
-          { src: [`${HANKEN}-latin-wght-normal.woff2`], weight: '100 900', style: 'normal', unicodeRange: [LATIN] },
-          { src: [`${HANKEN}-latin-ext-wght-normal.woff2`], weight: '100 900', style: 'normal', unicodeRange: [LATIN_EXT] },
+          { src: [`${FONTS}/hanken-grotesk-latin.woff2`], weight: hankenWeight, style: 'normal', unicodeRange: [latin] },
+          { src: [`${FONTS}/hanken-grotesk-latin-ext.woff2`], weight: hankenWeight, style: 'normal', unicodeRange: [latinExt] },
         ],
       },
     },

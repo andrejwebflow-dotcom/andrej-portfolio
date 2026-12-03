@@ -6,6 +6,21 @@
   box-sizing: border-box;
 }
 
+/*
+ * Shown only while Newsreader loads. Sized so the hero headline wraps into the same number of lines
+ * as the web font (the generated fallback, 100.7%, gave one line less on 410 to 428px screens, which
+ * moved the whole page when the font arrived). Metric overrides keep the same line box.
+ */
+@font-face {
+  font-family: 'Newsreader Fallback';
+  src: local('Times New Roman');
+  font-weight: 400 500;
+  size-adjust: 105.5%;
+  ascent-override: 69.67%;
+  descent-override: 25.12%;
+  line-gap-override: 0%;
+}
+
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;

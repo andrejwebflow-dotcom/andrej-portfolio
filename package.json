@@ -8,6 +8,7 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "fonts": "node scripts/subset-fonts.mjs",
     "astro": "astro"
   },
   "dependencies": {
@@ -20,6 +21,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "subset-font": "^2.10.0",
     "typescript": "^6.0.3"
   }
 }
