@@ -1,6 +1,7 @@
 ---
 import { Font, fontData } from 'astro:assets';
 import '../styles/global.css';
+import '../styles/motion.css';
 import SkipLink from '../components/SkipLink.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
@@ -28,6 +29,19 @@ const preloadFonts = (['--font-serif', '--font-sans'] as const)
     <meta name="description" content={description} />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#1A1917" />
+    <script is:inline>
+      // Arms the animations before first paint (no flash of content that is about to animate in).
+      // Skipped without IntersectionObserver or with reduced motion: everything is shown as is.
+      // If the animation module has not loaded after 3s, disarm so nothing stays hidden.
+      (function () {
+        var d = document.documentElement;
+        if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        d.setAttribute('data-anim', '');
+        setTimeout(function () {
+          if (!d.hasAttribute('data-motion')) d.removeAttribute('data-anim');
+        }, 3000);
+      })();
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://cdn.sanity.io" />
     {preloadFonts.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
@@ -41,5 +55,8 @@ const preloadFonts = (['--font-serif', '--font-sans'] as const)
       <slot />
     </main>
     <Footer />
+    <script>
+      import '../scripts/motion';
+    </script>
   </body>
 </html>

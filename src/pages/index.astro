@@ -40,7 +40,7 @@ const render = (s: Section) => components[s.key as Exclude<SectionKey, 'tools'>]
         const Component = render(section);
         return (
           <>
-            <div class="rule" aria-hidden="true" />
+            <div class="rule" data-rv="rule" aria-hidden="true" />
             <Component section={section} />
           </>
         );
@@ -57,7 +57,7 @@ const render = (s: Section) => components[s.key as Exclude<SectionKey, 'tools'>]
           const Component = render(section);
           return (
             <>
-              {i > 0 && <div class="rule" aria-hidden="true" />}
+              {i > 0 && <div class="rule" data-rv="rule" aria-hidden="true" />}
               <Component section={section} />
             </>
           );

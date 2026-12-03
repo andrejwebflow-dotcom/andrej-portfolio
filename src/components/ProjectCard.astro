@@ -17,7 +17,7 @@ const sizes = '(min-width: 1200px) 626px, (min-width: 900px) 56vw, calc(100vw - 
 ---
 
 <article class:list={['proj', { 'proj--reverse': reverse }]}>
-  <div class="proj__media media">
+  <div class="proj__media media" data-rv="img" style={reverse ? '--d: 100ms' : undefined}>
     <div
       class:list={['media__inner', { 'proj__placeholder': !coverImage }]}
     >
@@ -33,8 +33,8 @@ const sizes = '(min-width: 1200px) 626px, (min-width: 900px) 56vw, calc(100vw - 
   </div>
 
   <div class="proj__body">
-    <h3 class="proj__title">{project.title}</h3>
-    <dl class="proj__facts">
+    <h3 class="proj__title" data-rv>{project.title}</h3>
+    <dl class="proj__facts" data-rv style={`--d: ${reverse ? 80 : 160}ms`}>
       <dt>Brief</dt>
       <dd>{project.brief}</dd>
       <dt>Built</dt>
@@ -42,7 +42,7 @@ const sizes = '(min-width: 1200px) 626px, (min-width: 900px) 56vw, calc(100vw - 
       <dt>Stack</dt>
       <dd class="proj__stack">{project.stack.join(', ')}</dd>
     </dl>
-    <div class="proj__links">
+    <div class="proj__links" data-rv style={`--d: ${reverse ? 160 : 240}ms`}>
       {
         project.links.map((link) => (
           <a class="plink" href={link.url} target="_blank" rel="noopener">
@@ -141,10 +141,6 @@ const sizes = '(min-width: 1200px) 626px, (min-width: 900px) 56vw, calc(100vw - 
     padding-top: 12px;
     color: var(--text-3);
     font-size: 15px;
-  }
-
-  .proj :global(.media__inner) {
-    transition: transform 0.9s var(--ease-out);
   }
 
   .proj:hover :global(.media__inner) {

@@ -12,14 +12,14 @@ const { expertise } = await getContent();
 
 <section id="expertise" class="section expertise" aria-labelledby="expertise-title">
   <div class="section-head">
-    <h2 id="expertise-title" class="h2">{section.heading}</h2>
-    {section.intro && <p class="section-intro">{section.intro}</p>}
+    <h2 id="expertise-title" class="h2" data-rv="mask"><span>{section.heading}</span></h2>
+    {section.intro && <p class="section-intro" data-rv style="--d: 120ms">{section.intro}</p>}
   </div>
 
   <div class="expertise__grid">
     {
-      expertise.map((item) => (
-        <div class="expertise__item">
+      expertise.map((item, i) => (
+        <div class="expertise__item" data-rv style={`--d: ${(i % 2) * 100 + Math.floor(i / 2) * 50}ms`}>
           <h3>{item.title}</h3>
           <p>{item.description}</p>
           <p class="expertise__skills">{item.subskills.join(', ')}</p>

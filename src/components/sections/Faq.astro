@@ -12,14 +12,14 @@ const { faqs } = await getContent();
 
 <section id="faq" class="section faq" aria-labelledby="faq-title">
   <div class="faq__intro">
-    <h2 id="faq-title" class="h2">{section.heading}</h2>
-    {section.intro && <p class="faq__lead">{section.intro}</p>}
+    <h2 id="faq-title" class="h2" data-rv="mask"><span>{section.heading}</span></h2>
+    {section.intro && <p class="faq__lead" data-rv style="--d: 120ms">{section.intro}</p>}
   </div>
 
   <div class="faq__list">
     {
-      faqs.map((faq) => (
-        <details>
+      faqs.map((faq, i) => (
+        <details data-rv style={`--d: ${i * 80}ms`}>
           <summary>
             <span class="faq__q">{faq.question}</span>
             <span class="faq__icon" aria-hidden="true">

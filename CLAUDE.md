@@ -88,7 +88,7 @@ Rules: alt text required on every image (validation), character limits on SEO fi
 - **Hero sequence**, starts when the hero is visible: headline words rise from a mask (0.6s each, 40ms stagger), CMS card fades in, subheadline types itself (start 0.55s, 17ms per character) with a caret; the badge goes Draft (grey) to Editing (amber, pulsing dot) to "Published just now" (green). Buttons and icons fade in. Reserve the subheadline's height so typing causes no layout shift. The full sentence must be in the DOM for screen readers and SEO from the start.
 - **Scroll reveals**, once per element: section headings rise from a mask (0.8s); text blocks and cards rise 20px and fade with a small stagger (0.75s); images unclip (clip-path, 1s) and settle from scale 1.12; section rules draw left to right in amber, then cool to grey.
 - **Timeline:** the amber line's tip follows a line at about 60% of viewport height, growing on scroll down and shrinking on scroll up (0.6s easing); dots and years light up when the line passes them. Use a passive scroll listener with `requestAnimationFrame`.
-- **Marquee:** infinite, pauses on hover.
+- **Marquee:** infinite, keeps running on hover (Andrej, 2026-12-03).
 - **Hover:** primary buttons roll the label and turn cream; secondary buttons fill with amber from the bottom; project links underline and the arrow shifts; contact rows slide the label, shift the icon and fill the bottom line; FAQ question turns amber, plus rotates to a cross.
 - **Mobile menu:** slides down, items stagger in, links pinned near the top (not vertically centered).
 - **No flash:** an inline script in `<head>` adds the class that arms reveal states before first paint. Without JS or IntersectionObserver, everything is visible.

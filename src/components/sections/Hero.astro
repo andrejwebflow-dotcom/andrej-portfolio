@@ -7,10 +7,12 @@ const availability = site.availability?.show === false ? null : site.availabilit
 const primaryHref = resolveCtaHref(hero.primaryCta.target, site.cvUrl);
 const secondary = hero.secondaryCta;
 const secondaryHref = secondary ? resolveCtaHref(secondary.target, site.cvUrl) : null;
+// Each word rises from its own mask. Real spaces stay between them, so the heading text reads normally.
+const words = hero.headline.trim().split(/\s+/);
 import SocialIcon from '../icons/SocialIcon.astro';
 ---
 
-<header class="hero">
+<header class="hero" data-hero>
   <div class="hero__meta">
     <p class="hero__role">
       {site.roleLine}{site.roleStack && <span class="hero__stack">{site.roleStack}</span>}
@@ -25,17 +27,34 @@ import SocialIcon from '../icons/SocialIcon.astro';
     }
   </div>
 
-  <h1 class="hero__title">{hero.headline}</h1>
+  <h1 class="hero__title">
+    {
+      words.map((word, i) => (
+        <>
+          <span class="hero__word"><span style={`--i: ${i}`}>{word}</span></span>
+          {i < words.length - 1 && ' '}
+        </>
+      ))
+    }
+  </h1>
 
   <div class="cms">
-    <div class="cms__head">
+    <!-- Decorative CMS chrome: the label and status badge are hidden from screen readers. -->
+    <div class="cms__head" aria-hidden="true">
       <span>{hero.fieldLabel}</span>
-      <span class="cms__badge" data-state="published">
-        <span class="cms__badge-dot" aria-hidden="true"></span>
-        <span>{hero.statusPublished}</span>
+      <span
+        class="cms__badge"
+        data-badge
+        data-state="published"
+        data-draft={hero.statusDraft}
+        data-editing={hero.statusEditing}
+        data-published={hero.statusPublished}
+      >
+        <span class="cms__badge-dot"></span>
+        <span data-badge-label>{hero.statusPublished}</span>
       </span>
     </div>
-    <p class="cms__text">{hero.subheadline}</p>
+    <p class="cms__text" data-typing>{hero.subheadline}</p>
   </div>
 
   <div class="hero__actions">
@@ -121,6 +140,7 @@ import SocialIcon from '../icons/SocialIcon.astro';
     font-size: var(--fs-h1);
     line-height: 1.04;
     letter-spacing: -0.022em;
+    word-spacing: 0.01em; /* space + 0.01em = the prototype's 0.22em gap between word masks */
   }
 
   /* CMS field card */
@@ -177,10 +197,29 @@ import SocialIcon from '../icons/SocialIcon.astro';
     background: currentColor;
   }
 
+  .cms__badge[data-state='editing'] .cms__badge-dot {
+    animation: pulse-amber 1.4s ease-out infinite;
+  }
+
   .cms__text {
     margin: 0;
     font-size: clamp(19px, 1.7vw, 23px);
     line-height: 1.45;
+  }
+
+  /* Typing (motion.ts): the untyped rest of the sentence keeps its place, just transparent. */
+  .cms__text :global(.cms__rest) {
+    color: transparent;
+  }
+
+  /* Absolutely positioned: no width and no line-break opportunity inside a word. */
+  .cms__text :global(.cms__caret) {
+    position: absolute;
+    width: 2px;
+    height: 1.05em;
+    margin: 0.14em 0 0 2px; /* matches the prototype caret (vertical-align: -0.15em) */
+    background: var(--accent);
+    animation: blink 1s steps(1) infinite;
   }
 
   .hero__actions {
@@ -188,5 +227,71 @@ import SocialIcon from '../icons/SocialIcon.astro';
     flex-wrap: wrap;
     align-items: center;
     gap: 12px;
+  }
+
+  /* ---------- Hero sequence ---------- */
+
+  /* Word masks (same layout armed or not). The extra 0.1em keeps descenders inside the mask. */
+  .hero__word {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding-bottom: 0.1em;
+  }
+
+  .hero__word > span {
+    display: inline-block;
+  }
+
+  /* Armed by the <head> script; held until motion.ts sees the hero and sets [data-play]. */
+  :global([data-anim]) .hero__word > span {
+    animation: rise 0.6s var(--ease-out) both;
+    animation-delay: calc(80ms + var(--i, 0) * 40ms);
+  }
+
+  :global([data-anim]) .hero__meta,
+  :global([data-anim]) .cms,
+  :global([data-anim]) .hero__actions {
+    animation: fade 0.6s var(--ease-out) both;
+  }
+
+  :global([data-anim]) .cms {
+    animation-delay: 300ms;
+  }
+
+  :global([data-anim]) .hero__actions {
+    animation-delay: 450ms;
+  }
+
+  :global([data-anim]) .hero:not([data-play]) .hero__word > span,
+  :global([data-anim]) .hero:not([data-play]) .hero__meta,
+  :global([data-anim]) .hero:not([data-play]) .cms,
+  :global([data-anim]) .hero:not([data-play]) .hero__actions {
+    animation-play-state: paused;
+  }
+
+  @keyframes rise {
+    from {
+      transform: translateY(105%);
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes pulse-amber {
+    0% {
+      box-shadow: 0 0 0 0 rgb(245 184 65 / 0.6);
+    }
+    70%,
+    100% {
+      box-shadow: 0 0 0 6px rgb(245 184 65 / 0);
+    }
   }
 </style>

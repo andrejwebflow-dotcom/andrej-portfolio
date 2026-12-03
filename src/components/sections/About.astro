@@ -13,10 +13,10 @@ const { about } = await getContent();
 ---
 
 <section id="about" class="section about" aria-labelledby="about-title">
-  <h2 id="about-title" class="h2">{section.heading}</h2>
+  <h2 id="about-title" class="h2" data-rv="mask"><span>{section.heading}</span></h2>
 
   <div class="about__grid">
-    <div class="about__photo media">
+    <div class="about__photo media" data-rv="img">
       <div class="media__inner">
         <SanityImage
           image={about.photo}
@@ -27,9 +27,13 @@ const { about } = await getContent();
     </div>
 
     <div class="about__text">
-      <p class="about__lead">{about.lead}</p>
-      {about.body.map((block) => <p class="about__body" set:html={blockToHtml(block)} />)}
-      <ul class="about__facts" role="list">
+      <p class="about__lead" data-rv style="--d: 100ms">{about.lead}</p>
+      {
+        about.body.map((block, i) => (
+          <p class="about__body" data-rv style={`--d: ${180 + i * 80}ms`} set:html={blockToHtml(block)} />
+        ))
+      }
+      <ul class="about__facts" role="list" data-rv style={`--d: ${180 + about.body.length * 80}ms`}>
         {about.facts.map((fact) => <li>{fact}</li>)}
       </ul>
     </div>

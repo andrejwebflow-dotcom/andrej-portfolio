@@ -14,7 +14,7 @@ const { education } = settings;
 ---
 
 <section id="experience" class="section experience" aria-labelledby="experience-title">
-  <h2 id="experience-title" class="h2">{section.heading}</h2>
+  <h2 id="experience-title" class="h2" data-rv="mask"><span>{section.heading}</span></h2>
 
   <div class="timeline" data-timeline>
     <div class="timeline__track" aria-hidden="true">
@@ -22,8 +22,8 @@ const { education } = settings;
     </div>
     <ol class="timeline__list" role="list">
       {
-        experience.map((job) => (
-          <li class="timeline__item" data-timeline-item>
+        experience.map((job, i) => (
+          <li class="timeline__item" data-timeline-item data-rv style={`--d: ${i * 120}ms`}>
             <span class="timeline__dot" aria-hidden="true" />
             <span class="timeline__years">{years(job.startYear, job.endYear)}</span>
             <div class="timeline__body">
@@ -38,7 +38,7 @@ const { education } = settings;
 
   {
     education && (
-      <p class="experience__education">
+      <p class="experience__education" data-rv>
         {education.program}, {education.institution}
         {education.year ? `, ${education.year}` : ''}. {education.status}
       </p>
@@ -118,12 +118,19 @@ const { education } = settings;
     transition: color 0.5s ease;
   }
 
+  /* Armed: the line starts empty and motion.ts sets --p on scroll. Not armed: full line, all items lit. */
+  :global([data-anim]) .timeline__line {
+    transform: scaleY(var(--p, 0));
+  }
+
+  :global(html:not([data-anim])) .timeline__dot,
   [data-lit] .timeline__dot {
     background: var(--accent);
     box-shadow: 0 0 0 6px rgb(245 184 65 / 0.16);
     transform: scale(1.15);
   }
 
+  :global(html:not([data-anim])) .timeline__years,
   [data-lit] .timeline__years {
     color: var(--accent);
   }

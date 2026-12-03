@@ -8,6 +8,12 @@
       "port": 4321
     },
     {
+      "name": "astro-preview",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["astro", "preview", "--port", "4330"],
+      "port": 4330
+    },
+    {
       "name": "studio",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "studio", "run", "dev"],

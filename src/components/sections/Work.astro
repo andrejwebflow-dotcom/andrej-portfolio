@@ -13,14 +13,14 @@ const { projects } = await getContent();
 
 <section id="work" class="section work" aria-labelledby="work-title">
   <div class="section-head">
-    <h2 id="work-title" class="h2">{section.heading}</h2>
-    {section.intro && <p class="section-intro">{section.intro}</p>}
+    <h2 id="work-title" class="h2" data-rv="mask"><span>{section.heading}</span></h2>
+    {section.intro && <p class="section-intro" data-rv style="--d: 120ms">{section.intro}</p>}
   </div>
 
   {
     projects.map((project, i) => (
       <>
-        {i > 0 && <div class="rule" aria-hidden="true" />}
+        {i > 0 && <div class="rule" data-rv="rule" aria-hidden="true" />}
         <ProjectCard project={project} reverse={i % 2 === 1} />
       </>
     ))

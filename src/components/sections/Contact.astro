@@ -15,13 +15,13 @@ import Download from '../icons/Download.astro';
 
 <section id="contact" class="section contact" aria-labelledby="contact-title">
   <div class="contact__head">
-    <h2 id="contact-title" class="h2 contact__title">{section.heading}</h2>
-    <a class="ul contact__email" href={`mailto:${site.email}`}>{site.email}</a>
+    <h2 id="contact-title" class="h2 contact__title" data-rv="mask"><span>{section.heading}</span></h2>
+    <a class="ul contact__email" data-rv style="--d: 160ms" href={`mailto:${site.email}`}>{site.email}</a>
   </div>
 
   <div class="contact__grid">
     <!-- Web3Forms submission, validation and states are added in phase 5. -->
-    <form class="contact__form" novalidate>
+    <form class="contact__form" data-rv style="--d: 100ms" novalidate>
       <div class="contact__row">
         <label class="field">
           Name
@@ -41,7 +41,7 @@ import Download from '../icons/Download.astro';
       </button>
     </form>
 
-    <div class="contact__links">
+    <div class="contact__links" data-rv style="--d: 200ms">
       {
         site.socialLinks.map((link) => (
           <a class="row" href={link.url} target="_blank" rel="noopener">

@@ -9,7 +9,7 @@ Status of the build, decisions made along the way, and open questions. Updated a
 | 1 | Setup | Done (approved 2026-12-03) |
 | 2 | Static sections | Done (approved 2026-12-03) |
 | 3 | Sanity | Done (approved 2026-12-03) |
-| 4 | Animations | Not started |
+| 4 | Animations | Done (approved 2026-12-03) |
 | 5 | Form, SEO, analytics | Not started |
 | 6 | QA | Not started |
 | 7 | Deploy | Not started |
@@ -27,7 +27,7 @@ Status of the build, decisions made along the way, and open questions. Updated a
 - All sections built as components in `src/components/sections/`: Hero, Work (with `ProjectCard`), Expertise, Marquee, Experience, About, FAQ, Contact.
 - All copy lives in `src/data/content.ts` and `src/data/site.ts`, shaped like the Sanity schemas so phase 3 only swaps the data source.
 - Images go through `astro:assets` (`<Image>`): responsive `srcset` in WebP, explicit width and height.
-- Pure CSS parts are already in: hover states, marquee loop (pauses on hover), availability dot pulse, FAQ open/close.
+- Pure CSS parts are already in: hover states, marquee loop (paused on hover until phase 4, see decisions), availability dot pulse, FAQ open/close.
 - Static end states for now: the hero badge shows "Published just now" with the full subheadline, the timeline line is fully amber. The JS parts (typing, word reveal, scroll reveals, timeline progress) come in phase 4.
 - The contact form is markup only (button does nothing yet); Web3Forms comes in phase 5.
 - Measured against the prototype at 1440 and 390 px: element positions and sizes match within 1 to 2 px, except the items listed under decisions and the hero h1, which is about 15px shorter until phase 4 adds the per-word reveal masks (they add 0.1em padding per line). No horizontal overflow at 360, 390, 768, 1024, 1440, 1920.
@@ -44,6 +44,18 @@ Status of the build, decisions made along the way, and open questions. Updated a
 - `src/data/content.ts`, `src/data/site.ts` and `src/assets/images/` are removed; only the menu labels stay in code (`src/data/nav.ts`).
 - Built HTML compared with phase 2: same text, links and alt texts.
 - Andrej tested editing and publishing in the Studio.
+
+### Phase 4: Animations
+
+- `src/scripts/motion.ts` (one small module, no dependencies) plus `src/styles/motion.css`. Hero-specific CSS stays in `Hero.astro`, timeline CSS in `Experience.astro`.
+- No flash: an inline script in `<head>` sets `data-anim` on `<html>` before first paint, only when IntersectionObserver exists and reduced motion is off. All hidden states are scoped to `[data-anim]`, so without JS, without IntersectionObserver or with reduced motion the page is fully visible in its end state (full subheadline, "Published just now", full amber timeline with lit dots). If the module has not loaded 3 s after the head script ran, it removes `data-anim` so nothing can stay hidden.
+- Hero: starts when the hero is visible (IntersectionObserver), timing as in the prototype (words 80 ms + 40 ms stagger, card 300 ms, buttons 450 ms, typing from 550 ms at 17 ms per character, Draft > Editing > Published). Badge labels come from Sanity (`statusDraft`, `statusEditing`, `statusPublished`).
+- Scroll reveals: `data-rv` (rise and fade), `data-rv="mask"` (h2), `data-rv="img"` (images), `data-rv="rule"` (section rules), staggered with `--d` using the prototype's delays. Elements already on screen at load wait 700 ms for the hero, as in the prototype.
+- Timeline: passive scroll listener throttled with `requestAnimationFrame`; tested growing and shrinking in both directions.
+- Hover states, marquee, FAQ and mobile menu animations were already in from phases 1 and 2. The marquee no longer pauses on hover.
+- Checked: hero sequence, all 47 reveal elements reach their end state, timeline, reduced-motion path, the "module did not load" fallback, no overflow at 390 and 1440, `astro check` clean, no console errors.
+- CLS during the hero sequence measures 0.0003: the badge gets wider (Editing > Published just now) and the caret jumps to the next line. The prototype does the same; Lighthouse rounds it to 0.
+- `.claude/launch.json` has a second config, `astro-preview` (built site on port 4330), for when another dev server already holds 4321.
 
 ## Decisions
 
@@ -75,6 +87,12 @@ Status of the build, decisions made along the way, and open questions. Updated a
 | 2026-12-03 | CV downloads use the Sanity CDN `?dl=` URL | Browsers ignore the `download` attribute on other domains; `?dl=` forces a download with the original file name. |
 | 2026-12-03 | The `about` singleton is labelled "About section" in the Studio | It holds the About section's content, not a separate page; the label and field description say where its heading and visibility live (Home page > Sections). Schema name stays `about`, as in CLAUDE.md. |
 | 2026-12-03 | Line endings normalized to LF in the working tree | Some files were checked out as CRLF; `.gitattributes` already stores LF, so no content change in git. |
+| 2026-12-03 | Hero h1 keeps real spaces between the word masks (`word-spacing: 0.01em` instead of `margin-right: 0.22em`) and has no `aria-label` | The prototype's spans had no spaces, so crawlers and copy-paste read "Fastwebsitesyour...". Same gap, measured within 1 px of the prototype. |
+| 2026-12-03 | Subheadline typing keeps the full sentence in one paragraph: the untyped part is transparent, the caret is absolutely positioned | The sentence is in the DOM once (no hidden duplicate for SEO), its height is reserved by the real text, and the caret cannot cause a line break inside a word. |
+| 2026-12-03 | Fake CMS label and status badge are `aria-hidden` | Decorative; screen readers read only the headline and the subheadline. |
+| 2026-12-03 | Images really unclip: revealed state is `inset(0 round 10px)` | In the prototype `clip-path` went from `inset()` to `none`, which browsers cannot animate, so the clip snapped open. CLAUDE.md asks for a 1 s unclip. |
+| 2026-12-03 | Reveal transitions are removed once a reveal finishes (`data-rv-done`) | In the prototype the reveal transition overrode the contact email's underline hover (and added its 160 ms delay). |
+| 2026-12-03 | Marquee keeps running on hover | Andrej's call after reviewing phase 4; the prototype and CLAUDE.md paused it. CLAUDE.md updated. |
 
 ## Links and accounts
 
