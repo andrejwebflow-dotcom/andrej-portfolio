@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Static assets only: no Worker script. The name must match the Worker in the Cloudflare
+  // dashboard, and sets the address: andrej-portfolio.<account-subdomain>.workers.dev
+  "name": "andrej-portfolio",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./dist",
+    // Unknown addresses get dist/404.html with a 404 status.
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}

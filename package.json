@@ -3,13 +3,15 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "npm@11.9.0",
   "scripts": {
     "dev": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
     "check": "astro check",
     "fonts": "node scripts/subset-fonts.mjs",
-    "astro": "astro"
+    "astro": "astro",
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
@@ -22,6 +24,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "subset-font": "^2.10.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "wrangler": "^4.171.0"
   }
 }

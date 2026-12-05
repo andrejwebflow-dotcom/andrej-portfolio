@@ -14,7 +14,14 @@
       "port": 4330
     },
     {
+      "name": "workers",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["wrangler", "dev", "--port", "8787"],
+      "port": 8787
+    },
+    {
       "name": "studio",
+      "autoPort": false,
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "studio", "run", "dev"],
       "port": 3333

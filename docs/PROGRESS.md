@@ -12,7 +12,7 @@ Status of the build, decisions made along the way, and open questions. Updated a
 | 4 | Animations | Done (approved 2026-12-03) |
 | 5 | Form, SEO, analytics | Done (approved 2026-12-03) |
 | 6 | QA | Done (approved 2026-12-03) |
-| 7 | Deploy | Not started |
+| 7 | Deploy | In progress (Studio deployed, Cloudflare not set up yet) |
 
 ### Phase 1: Setup
 
@@ -87,6 +87,24 @@ Tested against the production build (`astro preview`). Lighthouse 13.7 and axe-c
 - **Browsers:** Chrome checked by script. Firefox is not installed and Safari does not run on Windows; the CSS uses nothing with weak support (`backdrop-filter` has the `-webkit-` prefix, the FAQ hides the Safari details marker). Andrej checks Safari on his iPhone and Firefox if he has it.
 - `astro check`: 0 errors, 0 warnings, 0 hints.
 
+### Phase 7: Deploy (in progress, 2026-12-05)
+
+Done:
+- `wrangler.jsonc` (assets only, `404-page`), `public/_headers` (one year cache for `/_astro/*`, `nosniff`, referrer policy), `.nvmrc` (Node 24), `packageManager` pinned to the local npm so `npm ci` in the cloud matches the lockfile, `wrangler` as a dev dependency.
+- Checked with `wrangler dev`: home 200, unknown address 404 with the custom page, headers applied.
+- Studio deployed to https://andrej-portfolio.sanity.studio (`appId` in `studio/sanity.cli.ts`).
+- `README.md` with editing, deploy and webhook steps.
+- Git history checked for secrets: none (no `.env`, no Web3Forms key, no tokens or deploy hooks).
+
+To do:
+1. Andrej creates the Cloudflare account and connects the GitHub repo in Workers Builds.
+2. Set `SITE_URL` to the real workers.dev address (build variable and the fallback in `astro.config.mjs`), add the Web3Forms key and the Web Analytics token.
+3. Deploy hook and Sanity webhook (free plan: 2 webhooks), then test a publish.
+4. Web3Forms: change the form's website to the live address, send a test message.
+5. Checks on the live site (Lighthouse, headers, 404, form, Rich Results), Safari on iPhone.
+6. "This portfolio" screenshot.
+7. Before the repo goes public: Andrej decides whether `CLAUDE.md`, `docs/PROGRESS.md` and `docs/START.md` should be visible.
+
 ## Font coverage (what is safe to type in the Studio)
 
 Both families (Newsreader and Hanken Grotesk) contain:
@@ -146,9 +164,12 @@ Both families (Newsreader and Hanken Grotesk) contain:
 | 2026-12-03 | Marquee keeps running on hover | Andrej's call after reviewing phase 4; the prototype and CLAUDE.md paused it. CLAUDE.md updated. |
 | 2026-12-03 | Fonts subset with `subset-font` (devDependency), output committed in `src/assets/fonts/` | Approved by Andrej in phase 6. Mobile Lighthouse 96 to 99, LCP 2.7 to 2.0 s. Characters outside the subset fall back to the metric-matched system font; add them in `scripts/font-subsets.mjs` and run `npm run fonts`. |
 | 2026-12-03 | Hero subheadline keeps the typing effect; lab LCP 2.0 s accepted instead of the 1.5 s target | Andrej's call in phase 6. Showing the sentence at once would give LCP 0.9 s but change the approved hero. Real devices should see LCP around 1 s. |
+| 2026-12-05 | `wrangler` added as a dev dependency | Approved by Andrej. Same version locally and in Workers Builds. |
+| 2026-12-05 | Studio hostname `andrej-portfolio` | Andrej's choice. |
 
 ## Links and accounts
 
+- Studio: https://andrej-portfolio.sanity.studio
 - Made by Libra: https://madebylibra.com
 - LinkedIn: https://www.linkedin.com/in/andrej-jovic/
 - GitHub: https://github.com/andrejwebflow-dotcom
