@@ -24,3 +24,6 @@ Thumbs.db
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Personal notes, not part of the public repo
+docs/START.md

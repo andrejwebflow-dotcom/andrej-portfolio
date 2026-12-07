@@ -115,3 +115,9 @@ studio/         Sanity Studio: schemas, desk structure, seed script
 docs/           Design prototype, assets and project notes
 wrangler.jsonc  Cloudflare configuration
 ```
+
+## License and credits
+
+Copyright © 2026 Andrej Jović. All rights reserved. The code is public so it can be read, not so it can be copied or reused without permission. The text, photo and project screenshots are mine.
+
+Fonts: Newsreader and Hanken Grotesk, used under the SIL Open Font License 1.1. The files in `src/assets/fonts/` are subsets of the [Fontsource](https://fontsource.org) packages.
