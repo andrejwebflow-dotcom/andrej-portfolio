@@ -5,7 +5,8 @@ Single-page portfolio built with [Astro](https://astro.build) (static output) an
 | What | Where |
 |---|---|
 | Content editor (Sanity Studio) | https://andrej-portfolio.sanity.studio |
-| Hosting and builds | Cloudflare dashboard, Workers & Pages, `andrej-portfolio` |
+| Live site | https://portfolio.andrejjovic.workers.dev |
+| Hosting and builds | Cloudflare dashboard, Workers & Pages, `portfolio` |
 | Contact form messages | Sent by email through [Web3Forms](https://web3forms.com) |
 | Visitor statistics | Cloudflare dashboard, Web Analytics |
 
@@ -68,7 +69,7 @@ Copy `.env.example` to `.env` for local builds. For production, set the same nam
 
 | Name | Value |
 |---|---|
-| `SITE_URL` | Public address of the site (canonical URLs, sitemap, share image) |
+| `SITE_URL` | Public address of the site (canonical URLs, sitemap, share image). Optional: defaults to the workers.dev address in `astro.config.mjs`. Set it when a custom domain is added |
 | `PUBLIC_WEB3FORMS_KEY` | Web3Forms access key |
 | `PUBLIC_CF_BEACON_TOKEN` | Cloudflare Web Analytics site token |
 
@@ -83,7 +84,7 @@ Push to `main`. Cloudflare Workers Builds runs `npm run build`, then `npx wrangl
 ### Setting up Workers Builds (once)
 
 1. Cloudflare dashboard, **Workers & Pages**, create a Worker by importing the GitHub repository.
-2. Project name `andrej-portfolio` (must match `name` in `wrangler.jsonc`).
+2. Project name `portfolio` (must match `name` in `wrangler.jsonc`).
 3. Build command `npm run build`, deploy command `npx wrangler deploy`, branch `main`.
 4. Add the environment variables above.
 

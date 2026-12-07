@@ -166,10 +166,12 @@ Both families (Newsreader and Hanken Grotesk) contain:
 | 2026-12-03 | Hero subheadline keeps the typing effect; lab LCP 2.0 s accepted instead of the 1.5 s target | Andrej's call in phase 6. Showing the sentence at once would give LCP 0.9 s but change the approved hero. Real devices should see LCP around 1 s. |
 | 2026-12-05 | `wrangler` added as a dev dependency | Approved by Andrej. Same version locally and in Workers Builds. |
 | 2026-12-05 | Studio hostname `andrej-portfolio` | Andrej's choice. |
+| 2026-12-07 | Live address `portfolio.andrejjovic.workers.dev` (Worker `portfolio`, account subdomain `andrejjovic`) | Andrej did not like the first address (`andrej-portfolio.andrej-webflow.workers.dev`). Free; a custom domain comes later. |
 
 ## Links and accounts
 
 - Studio: https://andrej-portfolio.sanity.studio
+- Live site: https://portfolio.andrejjovic.workers.dev
 - Made by Libra: https://madebylibra.com
 - LinkedIn: https://www.linkedin.com/in/andrej-jovic/
 - GitHub: https://github.com/andrejwebflow-dotcom
@@ -186,4 +188,4 @@ Both families (Newsreader and Hanken Grotesk) contain:
 - [x] **Favicon:** Newsreader "A", rendered with the OG image in phase 5.
 - [ ] **Web3Forms access key:** created (form "Portfolio contact", website set to `localhost`) and in the local `.env`; a real test submission arrived on 2026-12-03 (in Gmail spam, sent with test@test.com). In phase 7: add the key to Workers Builds and change the form's website in Web3Forms to the live address. Free monthly limit not verified (the pricing page blocks automated reads); Andrej checks it when signing up.
 - [ ] **Cloudflare Web Analytics token:** in phase 7, when the Cloudflare account and site exist.
-- [ ] **SITE_URL:** falls back to `https://andrej-portfolio.workers.dev`. The real workers.dev address includes the account subdomain (`andrej-portfolio.<subdomain>.workers.dev`); set it in phase 7.
+- [x] **SITE_URL:** the fallback in `astro.config.mjs` is now the live address, https://portfolio.andrejjovic.workers.dev (2026-12-07). Change it when a custom domain is added.

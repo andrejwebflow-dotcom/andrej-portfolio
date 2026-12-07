@@ -1,8 +1,8 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   // Static assets only: no Worker script. The name must match the Worker in the Cloudflare
-  // dashboard, and sets the address: andrej-portfolio.<account-subdomain>.workers.dev
-  "name": "andrej-portfolio",
+  // dashboard, and sets the address: portfolio.andrejjovic.workers.dev
+  "name": "portfolio",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "assets": {

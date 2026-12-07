@@ -5,9 +5,10 @@ import { loadEnv } from 'vite';
 import { HANKEN_WEIGHT, LATIN, LATIN_EXT, NEWSREADER_WEIGHT } from './scripts/font-subsets.mjs';
 
 // SITE_URL: the public address (canonical URLs, sitemap, Open Graph). Set it in .env locally
-// and in the Workers Builds settings. Falls back to the workers.dev address.
+// and in the Workers Builds settings. Falls back to the workers.dev address; when a custom
+// domain is added, change this fallback (or set SITE_URL in Workers Builds).
 const { SITE_URL } = loadEnv(process.env.NODE_ENV ?? 'production', process.cwd(), '');
-const site = SITE_URL || 'https://andrej-portfolio.workers.dev';
+const site = SITE_URL || 'https://portfolio.andrejjovic.workers.dev';
 
 // Fonts: subsets of the Fontsource files, built by `npm run fonts` (scripts/subset-fonts.mjs) into
 // src/assets/fonts/. Each family has a latin file and a small file with Ćć Čč Đđ Šš Žž, which the
