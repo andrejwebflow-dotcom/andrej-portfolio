@@ -146,7 +146,11 @@ export const projects: SeedProject[] = [
     brief: 'Replace an outdated Webflow portfolio with a site that is faster, cheaper to host and easy to update.',
     built: 'An Astro site on a Sanity content model, with the decisions and setup written up in a public repo.',
     stack: ['astro', 'sanity', 'claude'],
-    // Screenshot of the Studio and the live site comes later.
+    coverImage: {
+      file: 'this-portfolio.webp',
+      alt: 'The live portfolio hero next to the Sanity Studio Site settings, where the role line shown in the hero is edited',
+      hotspot: { x: 0.5, y: 0.5, width: 0.6, height: 0.6 },
+    },
     links: [{ label: 'View the repository', url: 'https://github.com/andrejwebflow-dotcom/andrej-portfolio' }],
   },
 ];

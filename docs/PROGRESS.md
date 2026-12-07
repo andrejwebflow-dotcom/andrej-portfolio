@@ -95,15 +95,25 @@ Done:
 - Studio deployed to https://andrej-portfolio.sanity.studio (`appId` in `studio/sanity.cli.ts`).
 - `README.md` with editing, deploy and webhook steps.
 - Git history checked for secrets: none (no `.env`, no Web3Forms key, no tokens or deploy hooks).
+- 2026-12-05 to 07: Andrej created the Cloudflare account and connected the GitHub repo (Workers Builds, `npm run build` + `npx wrangler deploy`, `PUBLIC_WEB3FORMS_KEY` as build variable). Live at https://portfolio.andrejjovic.workers.dev (Worker `portfolio`, account subdomain `andrejjovic`). The canonical URL, `og:url` and sitemap carry the new address.
+- Contact form tested on the live site: a realistic message arrives in Web3Forms. A test with name "test", email test@test.com and message "test" was filtered into Web3Forms' Spam tab, so use real-looking text when testing.
+- Deploy hook created in Cloudflare and Sanity webhook added; a publish in the Studio started a build (Andrej confirmed).
+
+- Cloudflare Web Analytics: site added for `portfolio.andrejjovic.workers.dev` (manual snippet, since workers.dev is not proxied), `PUBLIC_CF_BEACON_TOKEN` set as a build variable. Checked on the live page: the beacon script loads and the `cdn-cgi/rum` call returns 204. Numbers show up in the dashboard after a while.
+
+- Live checks on 2026-12-07 (https://portfolio.andrejjovic.workers.dev, Lighthouse 13 from a scratch folder, headless Chrome, not a project dependency):
+  - **Lighthouse mobile:** performance 98, 98 and 75 in three runs (the 75 had 1 s of blocking time on the first run, the other two 0 ms), accessibility, best practices and SEO 100 in all. LCP 2.4 to 2.5 s (typing effect, see decisions), FCP 1.0 s, CLS 0, 190 KiB. **Desktop:** 100 / 100 / 100 / 100, LCP 0.3 s.
+  - **Headers and files:** `_astro` assets `immutable`, HTML revalidated, `nosniff` and referrer policy on every response; robots.txt, sitemap, llms.txt, favicon, share image, manifest all 200; unknown address returns the custom 404 with status 404 and `noindex`.
+  - **SEO:** one h1, `lang="en"`, title, description, Open Graph and Twitter tags with the live address, one JSON-LD block (ProfilePage, WebSite, Person with Veza Digital, Banja Luka, LinkedIn and GitHub), no em dashes in the page or llms.txt.
+  - **Browser:** no console errors, no horizontal overflow at 390, all 47 reveals reach their end state, hero ends on "Published just now", the analytics beacon loads.
+  - Not checked yet: Rich Results test (Google tool, Andrej runs it), Safari on iPhone, Firefox.
 
 To do:
-1. Andrej creates the Cloudflare account and connects the GitHub repo in Workers Builds.
-2. Set `SITE_URL` to the real workers.dev address (build variable and the fallback in `astro.config.mjs`), add the Web3Forms key and the Web Analytics token.
-3. Deploy hook and Sanity webhook (free plan: 2 webhooks), then test a publish.
-4. Web3Forms: change the form's website to the live address, send a test message.
-5. Checks on the live site (Lighthouse, headers, 404, form, Rich Results), Safari on iPhone.
-6. "This portfolio" screenshot.
-7. Before the repo goes public: Andrej decides whether `CLAUDE.md`, `docs/PROGRESS.md` and `docs/START.md` should be visible.
+1. Rich Results test on the live address (Andrej), Safari on iPhone.
+2. Before the repo goes public: Andrej decides whether `CLAUDE.md`, `docs/PROGRESS.md` and `docs/START.md` should be visible.
+3. Custom domain, later (not in v1).
+
+"This portfolio" cover (2026-12-07): `docs/design/assets/this-portfolio.webp` (1600 × 1000, 45 KB) puts the live hero behind a screenshot of the Studio's Site settings, so the role line shown in the hero is the field being edited. The Studio part was cropped to the content area (no account avatar). Uploaded with a one-off script to the published project `project-this-portfolio` (alt text set, no draft left), and added to `studio/scripts/seed-data.ts` so `seed --replace` reproduces it. The rebuild put it on the live site; the image loads at 16:10 with alt text and explicit width and height.
 
 ## Font coverage (what is safe to type in the Studio)
 
@@ -184,7 +194,7 @@ Both families (Newsreader and Hanken Grotesk) contain:
 
 - [ ] **CV:** buttons are hidden for now. When the PDF is ready it becomes the `cvFile` field in Sanity (phase 3) and the buttons appear.
 - [ ] **"View the repository" link** points to `github.com/andrejwebflow-dotcom/andrej-portfolio`, which 404s until the repo is public.
-- [ ] **"This portfolio" screenshot:** card shows a placeholder until a cover image is uploaded. Claude takes it in phase 6 or 7, once the site looks final (needs the Studio logged in for the Studio half).
+- [x] **"This portfolio" screenshot:** done 2026-12-07, see phase 7.
 - [x] **Favicon:** Newsreader "A", rendered with the OG image in phase 5.
 - [ ] **Web3Forms access key:** created (form "Portfolio contact", website set to `localhost`) and in the local `.env`; a real test submission arrived on 2026-12-03 (in Gmail spam, sent with test@test.com). In phase 7: add the key to Workers Builds and change the form's website in Web3Forms to the live address. Free monthly limit not verified (the pricing page blocks automated reads); Andrej checks it when signing up.
 - [ ] **Cloudflare Web Analytics token:** in phase 7, when the Cloudflare account and site exist.
