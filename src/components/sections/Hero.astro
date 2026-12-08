@@ -294,9 +294,11 @@ import SocialIcon from '../icons/SocialIcon.astro';
     animation-play-state: paused;
   }
 
+  /* The mask is taller than the word by its padding-bottom (0.1em), so the start offset must clear that too,
+     or the tops of the letters peek out before the rise begins. */
   @keyframes rise {
     from {
-      transform: translateY(105%);
+      transform: translateY(calc(100% + 0.2em));
     }
     to {
       transform: none;
