@@ -110,8 +110,9 @@ Done:
 
 To do:
 1. Rich Results test on the live address (Andrej), Safari on iPhone.
-2. Before the repo goes public: Andrej decides whether `CLAUDE.md`, `docs/PROGRESS.md` and `docs/START.md` should be visible.
-3. Custom domain, later (not in v1).
+2. Custom domain, later (not in v1).
+
+Repo clean-up (2026-12-08): an internal line was removed from `CLAUDE.md` and `docs/PROGRESS.md`, and personal notes (`docs/START.md`) were taken out of the repository (kept locally, listed in `.gitignore`). History was rewritten, but GitHub kept the old commits reachable after a short public period, so the repository was deleted and recreated with the same name from the clean history (12 commits). Cloudflare Workers Builds was reconnected to the new repository.
 
 "This portfolio" cover (2026-12-07): `docs/design/assets/this-portfolio.webp` (1600 × 1000, 45 KB) puts the live hero behind a screenshot of the Studio's Site settings, so the role line shown in the hero is the field being edited. The Studio part was cropped to the content area (no account avatar). Uploaded with a one-off script to the published project `project-this-portfolio` (alt text set, no draft left), and added to `studio/scripts/seed-data.ts` so `seed --replace` reproduces it. The rebuild put it on the live site; the image loads at 16:10 with alt text and explicit width and height.
 
@@ -128,7 +129,6 @@ Both families (Newsreader and Hanken Grotesk) contain:
 
 ## Notes for phase 7
 
-- Screenshot for the "This portfolio" card: after deploy. Claude says when, Andrej logs into the Studio in the Browser pane.
 - Safari (iPhone) and Firefox are still untested.
 
 ## Decisions
@@ -141,7 +141,7 @@ Both families (Newsreader and Hanken Grotesk) contain:
 | 2026-12-02 | Mobile menu uses the same side padding as the nav | Close lands exactly where Menu was; the prototype's fixed 20px only differs on tablet widths. |
 | 2026-12-02 | Email in the mobile menu is a `mailto` link | Same look as the prototype, but usable. |
 | 2026-12-03 | Made by Libra is not a Veza client project | Confirmed by Andrej; safe to show with its live link. |
-| 2026-12-03 | Portfolio repo goes public only before launch | After a check that it contains no secrets. |
+| 2026-12-03 | Portfolio repo goes public only before launch | After a check that it contains no secrets. Done 2026-12-08, see below. |
 | 2026-12-03 | "This portfolio" card image | Moved to phase 6 or 7 (Andrej, 2026-12-03): Claude takes the screenshot once the site looks final. |
 | 2026-12-03 | "Download CV" buttons render only when `cvFile` is set | CV not ready yet. Until then the hero shows "Get in touch" plus the LinkedIn and GitHub icons, and the contact list has two rows. |
 | 2026-12-03 | Outlined buttons, icon links and contact rows use `content-box` sizing | The prototype has no global `border-box`, so these are 2 px taller than their min-height. Matched exactly. |
@@ -177,6 +177,8 @@ Both families (Newsreader and Hanken Grotesk) contain:
 | 2026-12-05 | `wrangler` added as a dev dependency | Approved by Andrej. Same version locally and in Workers Builds. |
 | 2026-12-05 | Studio hostname `andrej-portfolio` | Andrej's choice. |
 | 2026-12-07 | Live address `portfolio.andrejjovic.workers.dev` (Worker `portfolio`, account subdomain `andrejjovic`) | Andrej did not like the first address (`andrej-portfolio.andrej-webflow.workers.dev`). Free; a custom domain comes later. |
+| 2026-12-08 | Repository deleted and recreated (same name, clean history, `main` only) | Rewriting history is not enough on GitHub: commits stay reachable by hash (activity feed, events API) after a repo was public. Only a new repository drops them. |
+| 2026-12-08 | Repository is public, no licence file | Andrej's choice: the code is visible as a reference, all rights reserved (see the README). |
 
 ## Links and accounts
 
@@ -185,7 +187,7 @@ Both families (Newsreader and Hanken Grotesk) contain:
 - Made by Libra: https://madebylibra.com
 - LinkedIn: https://www.linkedin.com/in/andrej-jovic/
 - GitHub: https://github.com/andrejwebflow-dotcom
-- Repo: https://github.com/andrejwebflow-dotcom/andrej-portfolio (private until launch)
+- Repo: https://github.com/andrejwebflow-dotcom/andrej-portfolio (public)
 - Sanity project: "Portfolio site", project ID `0yegj2x0`, dataset `production` (https://www.sanity.io/manage/project/0yegj2x0). Sanity CLI logged in on Andrej's machine (GitHub login).
 - Veza Digital: https://www.vezadigital.com (set on the experience entry in Sanity and in the seed; used for JSON-LD `worksFor` in phase 5)
 - Ordinacija demo: https://ordinacija-rho.vercel.app (repo private, "Code available on request")
@@ -193,7 +195,7 @@ Both families (Newsreader and Hanken Grotesk) contain:
 ## Open questions
 
 - [ ] **CV:** buttons are hidden for now. When the PDF is ready it becomes the `cvFile` field in Sanity (phase 3) and the buttons appear.
-- [ ] **"View the repository" link** points to `github.com/andrejwebflow-dotcom/andrej-portfolio`, which 404s until the repo is public.
+- [x] **"View the repository" link** points to `github.com/andrejwebflow-dotcom/andrej-portfolio`, which works now that the repo is public (2026-12-08).
 - [x] **"This portfolio" screenshot:** done 2026-12-07, see phase 7.
 - [x] **Favicon:** Newsreader "A", rendered with the OG image in phase 5.
 - [ ] **Web3Forms access key:** created (form "Portfolio contact", website set to `localhost`) and in the local `.env`; a real test submission arrived on 2026-12-03 (in Gmail spam, sent with test@test.com). In phase 7: add the key to Workers Builds and change the form's website in Web3Forms to the live address. Free monthly limit not verified (the pricing page blocks automated reads); Andrej checks it when signing up.
